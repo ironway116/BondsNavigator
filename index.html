@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488"><meta name="apple-mobile-web-app-capable" content="yes"><title>БондНавигатор — облигационный консультант</title>
+<style>
+:root{--bg:#f3f6fb;--card:#ffffff;--ink:#0f1b2d;--mut:#5d6b82;--line:#e2e8f2;--acc:#0d9488;--on:#ffffff;--bad:#e11d48;--ok:#16a34a;--warn:#d97706;--grad:linear-gradient(135deg,#14b8a6 0%,#3b82f6 100%);--sh:0 1px 2px rgba(15,27,45,.05),0 8px 24px rgba(15,27,45,.07)}
+:root[data-theme=dark]{--bg:#0a1020;--card:#131c31;--ink:#e8eefc;--mut:#93a2bf;--line:#22304d;--acc:#2dd4bf;--on:#04211d;--bad:#fb7185;--ok:#4ade80;--warn:#fbbf24;--grad:linear-gradient(135deg,#2dd4bf 0%,#60a5fa 100%);--sh:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:max(8px,env(safe-area-inset-top)) 12px 0}
+.top{display:flex;align-items:center;gap:8px}h1{font:700 18px Georgia,serif;margin:0;flex:1}
+#st{font-size:12px;color:var(--mut)}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--bad);margin-right:4px}.dot.ok{background:var(--ok)}
+main{max-width:900px;margin:auto;padding:12px;overflow-x:hidden}
+.panel{display:grid;gap:12px;animation:in .22s ease}.panel[hidden]{display:none}
+@keyframes in{from{opacity:0;transform:translateX(var(--dx,0))}}
+details.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+details.card>summary{list-style:none;padding:14px;font:700 16px Georgia,serif;cursor:pointer;display:flex;justify-content:space-between;min-height:48px;align-items:center}
+details.card>summary::after{content:"▾";color:var(--mut);transition:transform .2s}details.card:not([open])>summary::after{transform:rotate(-90deg)}
+details.card>.in{padding:0 14px 14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}
+button{cursor:pointer}button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=number]{width:110px}input[type=range]{padding:0;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mut{color:var(--mut);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:600px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--bg);border-radius:8px;padding:10px}.tile b{display:block;font-size:19px}.tile span{font-size:12px;color:var(--mut)}
+.note{border-left:3px solid var(--warn);background:var(--bg);padding:8px 10px;margin:8px 0;font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.chips button{flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.grid2 button{text-align:left}.grid2 small{display:block;opacity:.8}
+.bl{display:grid;gap:6px}.b{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;width:100%;padding:10px 12px;background:var(--card)}
+.b b{font-size:15px}.b .y{font-size:18px;font-weight:700;text-align:right;color:var(--acc)}.b .s{font-size:12px;color:var(--mut)}
+.badge{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--acc);color:var(--on)}.badge.no{background:var(--bad);color:#fff}
+canvas{width:100%;display:block;touch-action:none}#cc{height:min(62vh,420px);background:var(--bg);border-radius:8px}#cv{max-width:300px;margin:auto}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0}dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right}
+#sheet{position:fixed;inset:0;background:#0008;z-index:50;display:none;align-items:flex-end}#sheet.open{display:flex}
+#sheet>div{background:var(--card);width:100%;max-width:700px;margin:auto;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.neg{color:var(--bad)}.pos{color:var(--ok)}.bar{height:10px;background:var(--acc);border-radius:3px}
+.p{display:grid;gap:4px;border-top:1px solid var(--line);padding:10px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;display:none;z-index:60}
+header{position:static}.top{padding-bottom:8px}
+main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:6px 2px;color:var(--mut);font-size:11px;font-weight:600}
+nav button i{font-style:normal;font-size:20px;line-height:1}
+nav button[aria-selected=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#cta{position:fixed;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:29;display:none;justify-content:space-between;align-items:center;gap:8px;background:var(--acc);color:var(--on);padding:12px 16px;border-radius:12px;box-shadow:0 4px 16px #0004;font-weight:600;cursor:pointer}
+#toast{bottom:96px}
+button,input,select,textarea{font-size:16px;touch-action:manipulation}button{min-height:44px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px}#sheet>div{overscroll-behavior:contain}
+.cw{padding:10px}.ctop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}.cbody{display:flex;flex-direction:column;gap:10px}.cm{min-width:0}
+#cwrap.full{position:fixed;inset:0;z-index:40;border-radius:0;border:0;display:flex;flex-direction:column;margin:0;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#cwrap.full .cbody{flex:1;min-height:0;flex-direction:row}#cwrap.full .cm{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
+#cwrap.full #cc{height:0;flex:1 1 0;min-height:0}#cwrap.full #cside{width:280px;overflow:auto}
+@media(orientation:portrait){#cwrap.full .cbody{flex-direction:column}#cwrap.full #cside{width:auto;max-height:40%}}
+@media(min-width:900px){#orient{display:none}}
+@media(max-height:500px){nav button{min-height:46px}nav button span{display:none}}
+.star{padding:6px 8px 6px 0;font-size:18px;color:var(--warn)}
+#mini{display:none;justify-content:space-between;gap:8px;margin:0 -12px;padding:9px 12px;background:color-mix(in srgb,var(--acc) 14%,var(--card));font-size:13px;font-weight:600;cursor:pointer}
+.wk{display:flex;align-items:flex-end;height:96px;gap:1px;border-bottom:1px solid var(--line)}.wk i{flex:1;background:var(--acc);border-radius:1px 1px 0 0}
+.p{background:var(--bg);border:0;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+nav{backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card) 94%,transparent)}
+@media(max-width:480px){body{font-size:14.5px}main{padding:10px}details.card>.in{padding:0 12px 12px}.tile b{font-size:17px}.b{padding:9px 10px}.chips button{padding:8px 11px}}
+.fbk{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;text-decoration:none}
+.onlyfull{display:none}#cwrap.full .onlyfull{display:flex}#cwrap.noside #cside{display:none}
+body.cfull header,body.cfull nav,body.cfull #cta,body.cfull #mini{display:none!important}
+#cwrap.full{height:100vh;height:100dvh;overflow:hidden}
+#cwrap.full .ctop{margin-bottom:6px}#cwrap.full .ctop button{min-height:38px;padding:4px 10px}
+@media(orientation:landscape){#cwrap.full .ctop{justify-content:flex-end}#cwrap.full .ctop>b{display:none}}
+#help{position:fixed;inset:0;z-index:55;background:var(--bg);display:none;flex-direction:column}#help.open{display:flex}
+.hbar{display:flex;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.hbody{flex:1;overflow:auto;padding:12px 12px calc(28px + env(safe-area-inset-bottom));max-width:820px;margin:0 auto;width:100%;overscroll-behavior:contain}
+.hsec{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.hsec>summary{list-style:none;padding:14px;font:700 16px Georgia,serif;cursor:pointer;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+.hsec>summary::after{content:"▾";color:var(--mut)}.hsec:not([open])>summary::after{transform:rotate(-90deg)}
+.hin{padding:0 14px 8px}.hi{padding:9px 0;border-top:1px solid var(--line)}.hi:first-child{border-top:0}.hi b{display:block;margin-bottom:2px}
+.hi small{color:var(--mut)}
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding-bottom:0}
+header{flex:none;position:static}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;width:100%;max-width:none;margin:0;padding:12px 12px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.panel{max-width:900px;margin-inline:auto;width:100%}
+nav{position:static;flex:none}
+#cta{position:static;flex:none;margin:0 10px 8px;bottom:auto}
+#toast{bottom:84px}
+.chips{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+.top{flex-wrap:wrap;row-gap:2px}h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st{order:9;width:100%;font-size:12px}
+.ctop{flex-wrap:wrap}
+#cwrap{background:var(--card);border:1px solid var(--line);border-radius:10px}
+#cwrap.full{background:var(--bg);border:0;border-radius:0;width:100vw;max-width:none}
+@media(max-width:480px){.top button{padding:6px 10px}.grid2{grid-template-columns:1fr}}
+
+/* ===== Современная тема: кнопки, карточки, отклик нажатия ===== */
+body{background:var(--bg);accent-color:var(--acc)}
+header{background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.2px}
+button,a.fbk,summary{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,a.fbk{border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(15,27,45,.06);transition:transform .12s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease,filter .18s ease}
+button:hover,a.fbk:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+button:active,a.fbk:active{transform:scale(.95);filter:brightness(.93);box-shadow:inset 0 2px 8px rgba(15,27,45,.22)}
+button.on{background:var(--grad);color:var(--on);border-color:transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 38%,transparent)}
+button.on:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.28)}
+button:disabled{opacity:.45;filter:grayscale(.5);box-shadow:none;transform:none}
+.chips button,.grid2 button{border-radius:999px}.grid2 button{border-radius:14px}
+.chips button.on::before,.grid2 button.on::before{content:"✓ ";font-weight:800}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+details.card>summary:active,.hsec>summary:active{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+details.card,.hsec,#cwrap:not(.full){border-radius:16px;box-shadow:var(--sh);border-color:var(--line)}
+.tile{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--card)),var(--card));border:1px solid var(--line);border-radius:14px}
+.tile b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+input,select,textarea{border-radius:12px;background:var(--card);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 26%,transparent)}
+input[type=range]{accent-color:var(--acc);height:30px;box-shadow:none;border:0;background:transparent}
+.badge{border-radius:999px;padding:2px 9px;background:var(--grad);color:var(--on);font-weight:700}.badge.no{background:var(--bad);color:#fff}
+.b{border-radius:14px;border:1px solid var(--line);box-shadow:var(--sh)}.b:active{transform:scale(.985)}
+.note{border-radius:12px;border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+#cc{background:color-mix(in srgb,var(--acc) 5%,var(--bg));border-radius:14px}
+.wk i,.bar{background:var(--grad)}
+.p{border-radius:14px;background:color-mix(in srgb,var(--acc) 4%,var(--bg));border:1px solid var(--line)}
+#sheet>div,#cwrap.full{background:var(--card)}#sheet>div{border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#toast{border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:600}
+#cta{background:var(--grad);border-radius:16px;box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+#mini{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 16%,var(--card)),color-mix(in srgb,#3b82f6 14%,var(--card)))}
+.top button{width:42px;height:42px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+nav{border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(15,27,45,.06)}
+nav button{border:0;border-radius:14px;background:none;box-shadow:none;margin:4px 3px;min-height:54px;color:var(--mut);transition:transform .12s,background .18s,color .18s}
+nav button i{transition:transform .18s}
+nav button[aria-selected=true]{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+nav button[aria-selected=true] i{transform:translateY(-1px) scale(1.18)}
+nav button:active{transform:scale(.9);box-shadow:none}
+#help{background:var(--bg)}.hbar{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px)}
+
+.pxbox{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--acc) 5%,var(--bg));display:grid;gap:8px}
+.pxbox.warn{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.pxhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.pxrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pxrow input[type=text]{flex:1 1 220px;min-width:0}
+.pxcert{border-left:3px solid var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--card));border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45}
+.pxcert ol{margin:6px 0 0;padding-left:18px}
+.pxcert a{color:var(--acc);word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><h1>БондНавигатор</h1><span id="st"></span><button id="rf" aria-label="Обновить">↻</button><button id="hb" aria-label="Справка">❓</button><button id="th" aria-label="Тема">🌙</button></div>
+ <div id="mini"></div>
+</header>
+<main id="panels">
+
+<section class="panel" id="p0">
+ <details class="card" open><summary>Макро и рынок</summary><div class="in">
+  <div class="row"><label class="mut">Ключевая ставка, %<br><input id="kr" type="number" step="0.25" value="14"></label>
+  <label class="mut">Инфляция, %<br><input id="inf" type="number" step="0.1" value="5.6"></label>
+  <button id="rs">Сброс</button></div>
+  <div class="tiles" id="stats" style="margin-top:10px"></div><p class="mut" id="diag"></p>
+  <div class="pxbox" id="pxbox">
+   <div class="pxhead"><b>Свой прокси для MOEX ISS</b><span class="mut" id="pxst">Прямой режим</span></div>
+   <div class="pxrow">
+    <input id="pxin" type="text" placeholder="http://IP:8787/proxy или https://ваш-воркер.workers.dev/" autocomplete="off" spellcheck="false">
+    <button id="pxon" class="on" type="button">Подключить прокси</button>
+    <button id="pxoff" type="button">Отключить</button>
+   </div>
+   <div class="pxcert" id="pxcert" hidden>
+    <b>Сертификаты НУЦ Минцифры (TLS)</b><br>
+    С 18 ноября 2026 года <code>iss.moex.com</code> использует сертификаты российского корневого УЦ (НУЦ Минцифры), поэтому часть браузеров и WebView блокирует прямое подключение. Решения:
+    <ol>
+     <li>Введите адрес своего прокси выше (работает в любом браузере и APK без установки сертификатов).</li>
+     <li>Откройте в <b>Яндекс.Браузер / Atom</b> или установите корневой сертификат с <a href="https://www.gosuslugi.ru/crt" target="_blank" rel="noopener">gosuslugi.ru/crt</a> (<a href="https://www.moex.com/n106155" target="_blank" rel="noopener">moex.com/n106155</a>).</li>
+     <li>Вставьте JSON вручную в блоке «Источник данных» ниже.</li>
+    </ol>
+   </div>
+  </div></div></details>
+ <details class="card" open><summary>Заключение аналитика</summary><div class="in" id="analyst"></div></details>
+ <details class="card"><summary>Источник данных</summary><div class="in">
+  <p class="mut">Если автозагрузка не работает, откройте страницы ниже в браузере, скопируйте весь текст (Ctrl+A) и вставьте сюда.</p>
+  <p><a id="l1" target="_blank" rel="noopener">ОФЗ (TQOB) ↗</a> · <a id="l2" target="_blank" rel="noopener">Корпоративные (TQCB) ↗</a></p>
+  <textarea id="paste" rows="4" style="width:100%" placeholder="Вставьте JSON сюда"></textarea>
+  <div class="row"><button id="pb">Загрузить вставленные данные</button></div>
+  <p class="mut" style="margin-top:14px"><b>Автозагрузка не работает (например, в APK)?</b></p>
+  <div class="row"><button id="nt">Проверить соединение</button></div><pre id="ntout" style="white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;display:none"></pre>
+  <label class="mut">Адрес своего шлюза (необязательно)<br><input id="gw" type="text" placeholder="http://IP:8787/proxy или https://ваш-воркер.workers.dev/" style="width:100%" autocomplete="off" spellcheck="false"></label>
+  <details style="margin-top:6px"><summary class="mut">Код шлюза для Cloudflare Workers</summary><ol class="mut" style="padding-left:18px"><li>Зайдите на cloudflare.com (бесплатная регистрация) → «Workers &amp; Pages» → «Create» → «Create Worker» → «Deploy».</li><li>Нажмите «Edit code», удалите всё и вставьте код ниже, затем «Deploy».</li><li>Скопируйте адрес вида https://имя.аккаунт.workers.dev и вставьте в поле выше.</li><li>Нажмите «Проверить соединение», затем ↻ в шапке.</li></ol><pre id="gwcode" style="overflow-x:auto;font-size:12px;background:var(--bg);padding:8px;border-radius:8px"></pre><button id="gwcopy">Копировать код</button></details>
+  </div></details>
+</section>
+
+<section class="panel" id="p1" hidden>
+ <div class="chips" id="chips"></div>
+ <div class="row"><input id="q" type="search" placeholder="Поиск: название, тикер, ISIN" style="flex:1;min-width:0">
+ <select id="sort"><option value="y">По YTM ↓</option><option value="dur">По дюрации ↑</option><option value="mat">По погашению ↑</option><option value="cy">По тек. доходности ↓</option><option value="vol">По обороту ↓</option></select></div>
+ <p class="mut" id="cnt"></p><div class="bl" id="blist"></div>
+</section>
+
+<section class="panel" id="p2" hidden>
+ <div class="note" id="orient">📱 Кривую удобнее смотреть в ландшафте: на ней виден портфель, а состав можно менять прямо с графика. <button class="cfb on">⤢ Открыть в ландшафте</button></div>
+ <div id="cwrap" class="card cw">
+  <div class="ctop"><b style="font:700 16px Georgia,serif">Кривая доходности</b><span class="row"><button id="zi" aria-label="Увеличить">＋</button><button id="zo" aria-label="Уменьшить">－</button><button id="zr" aria-label="Сброс масштаба">⟲</button><button id="ctog" class="onlyfull" aria-label="Панель портфеля">◨ Скрыть</button><button id="cfull" class="cfb" aria-label="Во весь экран">⤢</button></span></div>
+  <div class="cbody"><div class="cm"><canvas id="cc"></canvas><div class="row mut" id="cleg" style="margin-top:6px"></div></div><div id="cside"></div></div>
+ </div>
+</section>
+
+<section class="panel" id="p3" hidden>
+ <details class="card" open><summary>1 · Капитал</summary><div class="in">
+  <div class="row"><input id="cap" type="number" min="10000" step="10000" value="1000000"> ₽
+  <label class="mut"><input id="auto" type="checkbox" checked> Консультант сам выбирает стратегию</label></div>
+  <div class="chips" id="pre" style="margin-top:8px"></div><div class="note" id="divh"></div></div></details>
+ <details class="card" open><summary>2 · Срок и риск-профиль</summary><div class="in">
+  <div class="chips" id="hor"></div><div class="chips" id="risk" style="margin-top:8px"></div><div class="note" id="advice"></div></div></details>
+ <details class="card" open><summary>3 · Стратегия</summary><div class="in"><div class="grid2" id="strat"></div></div></details>
+ <details class="card"><summary>Налоги</summary><div class="in"><div class="chips" id="tax"></div><p class="mut" id="save"></p></div></details>
+</section>
+
+<section class="panel" id="p4" hidden>
+ <div id="fit"></div>
+ <details class="card" open><summary>Показатели</summary><div class="in"><div class="tiles" id="kpi"></div><p class="mut" id="kpiverd" style="margin:8px 0 0"></p></div></details>
+ <details class="card" open><summary>Состав портфеля</summary><div class="in">
+  <div class="chips"><button id="norm">Нормировать 100%</button><button id="eq">Равные доли</button><button id="eqw">Ровно по неделям</button><button id="tob">📋 Показать в «Бумагах»</button></div><p class="mut">«Ровно по неделям» — подбор долей для самого ровного недельного потока выплат (лимиты профиля сохраняются).</p><div id="list"></div></div></details>
+ <details class="card"><summary>Структура</summary><div class="in"><canvas id="cv" width="300" height="300"></canvas><div id="leg" class="mut"></div></div></details>
+ <details class="card"><summary>Выплаты по неделям</summary><div class="in" id="cal"></div></details>
+ <details class="card"><summary>Стресс-тест ставки</summary><div class="in" id="stress"></div></details>
+ <div class="row"><button id="xl">Экспорт в Excel (.xls)</button><button id="jexp" type="button">Скачать JSON</button><button id="jimp" type="button">Загрузить JSON</button><input id="jfile" type="file" accept=".json,application/json" hidden><button id="sh">Поделиться</button><a class="fbk" href="mailto:ironway.live@gmail.com?subject=%D0%9E%D0%B1%D1%80%D0%B0%D1%82%D0%BD%D0%B0%D1%8F%20%D1%81%D0%B2%D1%8F%D0%B7%D1%8C%20%E2%80%94%20%D0%91%D0%BE%D0%BD%D0%B4%D0%9D%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%82%D0%BE%D1%80">Обратная связь</a></div>
+</section>
+</main>
+<div id="cta"></div><nav id="tabs" role="tablist"></nav>
+<div id="sheet"><div id="sbody"></div></div><div id="toast"></div>
+<div id="help"><div class="hbar"><b style="font:700 18px Georgia,serif;flex:1">Справка · БондНавигатор</b><input id="hq" type="search" placeholder="Поиск по справке" style="flex:2;min-width:0"><button id="hx" aria-label="Закрыть справку">✕</button></div><div class="hbody" id="hbody"></div></div>
+
+<script>
+"use strict";
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)];
+const f0=n=>Math.round(n).toLocaleString("ru-RU"),f2=(n,d=2)=>n.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d});
+const NA="Информации нет",NOB='<span class="badge no">ИНФОРМАЦИИ НЕТ</span>';
+const REGX=/(Правительство|(?<![А-Яа-яЁё])Москва(?![А-Яа-яЁё])|Санкт-Петербург|Республик|област|(?<![А-Яа-яЁё])край(?![А-Яа-яЁё])|округ|Мэри|Администрац|ХМАО|Югра|Татарстан|Башкортостан)/i;
+const cls=(s,n="")=>s.startsWith("SU29")?"ОФЗ-ПК":s.startsWith("SU52")?"ОФЗ-ИН":s.startsWith("SU")?"ОФЗ-ПД":REGX.test(n)?"Регион.":"Корп.";
+const HOR=[["6 мес.",.5],["1 год",1],["3 года",2.5],["5 лет",4],["10 лет",5.5],["15 лет",6.5]];
+const RISK=[["C","Консервативный"],["B","Сбалансированный"],["A","Агрессивный"]];
+const STR=[["Еженедельная зарплата (микс)","выплаты почти каждую неделю; ОФЗ + регионы/корпораты по лимитам профиля"],["Еженедельный поток из ОФЗ","купоны ОФЗ разнесены по неделям, доли подгоняются под ровный поток"],["Ставка на снижение ставки","самые длинные ОФЗ-ПД в рамках профиля"],["Погашение к сроку","все выпуски гасятся в окне перед выбранной датой"],["Лестница 1–7 лет","по выпуску на каждый год погашения + классы по профилю"],["Штанга 1 + длинные","50% короткие (~1 год), 50% самые длинные ОФЗ-ПД"],["Защита от инфляции и ставки","50% ОФЗ-ИН, 50% флоатеры ОФЗ-ПК"],["Корпоративный буст","максимум регионов и корпоратов, разрешённый профилем, остальное — ОФЗ"],["Суверенный бастион","только ОФЗ-ПД средней и длинной дюрации"]];
+const TAX={13:["НДФЛ 13%",.13,.13],15:["НДФЛ 15%",.15,.15],0:["ИИС-3 (0%)",0,0],L:["ЛДВ 3+ года",.13,0]};
+const TABS=["Обзор","Конструктор","Портфель","Кривая","Бумаги"],ICO=["📊","🛠","💼","📈","📋"],PID=["p0","p3","p4","p2","p1"];
+const S={db:{},scan:0,sieved:0,live:0,ch:"",ts:null,left:300,errs:[],cap:1e6,hor:2,risk:"B",st:0,tax:"13",auto:true,ids:[],w:{},tab:0,flt:"all",sel:null,fav:[],rem:{},rat:{},hint:null,tdInfo:null,busy:false,proxyUrl:"",proxyEnabled:false};
+const msk=d=>d.toLocaleTimeString("ru-RU",{timeZone:"Europe/Moscow"});
+const num=v=>v==null||v===""||isNaN(+v)?null:+v;
+
+// ---------- Данные MOEX ISS ----------
+const base="https://iss.moex.com/iss/";
+const SC="SECID,ISIN,SHORTNAME,SECNAME,MATDATE,COUPONPERCENT,COUPONVALUE,ACCRUEDINT,FACEVALUE,COUPONPERIOD,NEXTCOUPON,LISTLEVEL,PREVPRICE,LOTSIZE,ISSUESIZE";
+const MC="SECID,LAST,WAPRICE,YIELD,DURATION,VALTODAY";
+const bUrl=b=>`${base}engines/stock/markets/bonds/boards/${b}/securities.json?iss.meta=off&securities.columns=${SC}&marketdata.columns=${MC}`;
+let jc=0;
+function fetchWithTimeout(u,o,ms=15000){
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const tid=ctrl?setTimeout(()=>{try{ctrl.abort()}catch(e){}},ms):null;
+  const init=ctrl?Object.assign({},o||{},{signal:ctrl.signal}):(o||{});
+  return fetch(u,init).finally(()=>{if(tid!=null)clearTimeout(tid)});
+}
+function buildProxyUrl(proxyBase,moexUrl){
+  const p=(proxyBase||"").trim();
+  if(!p)return"";
+  if(p.includes("{url}"))return p.replace(/\{url\}/g,encodeURIComponent(moexUrl));
+  if(p.includes("?url=")||/\/proxy\/?$/i.test(p))return p+(p.includes("?")?"":"?url=")+encodeURIComponent(moexUrl);
+  return p.replace(/\/?$/,"/")+moexUrl.slice(base.length);
+}
+window.buildProxyUrl=buildProxyUrl;
+const jsonp=u=>new Promise((res,rej)=>{const cb="_j"+(++jc)+"_"+Date.now(),el=document.createElement("script"),clean=()=>{clearTimeout(t);delete window[cb];el.remove()},t=setTimeout(()=>{clean();rej("таймаут")},15000);window[cb]=d=>{clean();res(d)};el.onerror=()=>{clean();rej("скрипт заблокирован")};el.src=u+"&callback="+cb;document.head.appendChild(el)});
+const CH=[["прокси",u=>{const v=(S.proxyUrl||$("gw").value||"").trim();if(!v)throw "не задан";return fetchWithTimeout(buildProxyUrl(v,u)).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()})}],
+["MOEX напрямую",u=>fetchWithTimeout(u).then(r=>r.json())],["MOEX JSONP",jsonp],
+["allorigins",u=>fetchWithTimeout("https://api.allorigins.win/get?url="+encodeURIComponent(u)).then(r=>r.json()).then(j=>JSON.parse(j.contents))],
+["codetabs",u=>fetchWithTimeout("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)).then(r=>r.json())],
+["corsproxy.io",u=>fetchWithTimeout("https://corsproxy.io/?"+encodeURIComponent(u)).then(r=>r.json())],
+["thingproxy",u=>fetchWithTimeout("https://thingproxy.freeboard.io/fetch/"+u).then(r=>r.json())]];
+const race=u=>Promise.any(CH.map(([n,fn])=>Promise.resolve().then(()=>fn(u)).then(j=>{if(!j||!j.securities)throw "нет данных";return{j,n}}).catch(e=>{S.errs.push(n+": "+(e&&e.message||e));throw e})));
+const rows=b=>b&&b.data?b.data.map(r=>Object.fromEntries(b.columns.map((c,i)=>[c,r[i]]))):[];
+function ingest(j,db){
+  const md=Object.fromEntries(rows(j.marketdata).map(r=>[r.SECID,r]));let n=0;
+  for(const s of rows(j.securities)){
+    n++;const m=md[s.SECID]||{};
+    const price=num(m.LAST)||num(m.WAPRICE)||num(s.PREVPRICE),y=num(m.YIELD),d=num(m.DURATION);
+    const ofz=/^SU\d/.test(s.SECID),k=cls(s.SECID,(s.SECNAME||"")+" "+(s.SHORTNAME||"")),reg=k==="Регион.";
+    const okc=!ofz&&s.COUPONPERCENT>0&&(reg?s.LISTLEVEL<=2&&y>=8:s.LISTLEVEL===1&&y>=12&&y<=22);
+    if(ofz||okc)db[s.SECID]={...s,price,y,dur:d!=null?d/365:null,vol:num(m.VALTODAY),cls:k,corp:!ofz};
+  }
+  return n;
+}
+function finish(db,scan,ch){S.db=db;S.ch=ch;if(ch)S.ts=new Date();S.scan=scan;S.sieved=Math.max(0,scan-Object.keys(db).length);S.live=Object.values(db).filter(b=>b.price&&b.y).length;fitView();S.busy=false;S.ids.some(i=>S.db[i])?renderAll():auto()}
+async function sync(){
+  S.left=300;S.errs=[];S.busy=true;rOver();const db={};let scan=0,ch="";
+  const useProxy=S.proxyEnabled&&!!(S.proxyUrl||"").trim();
+  for(const b of ["TQOB","TQCB"]){
+    const target=bUrl(b);
+    if(useProxy){
+      try{
+        const r=await fetchWithTimeout(buildProxyUrl(S.proxyUrl,target));
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        const j=await r.json();
+        if(!j||!j.securities)throw new Error("нет данных securities");
+        ch="прокси";scan+=ingest(j,db);
+      }catch(e){S.errs.push("прокси ("+b+"): "+(e&&e.message||e))}
+    }else{
+      try{const {j,n}=await race(target);ch=n;scan+=ingest(j,db)}catch(e){}
+    }
+  }
+  finish(db,scan,ch);
+}
+function splitJson(t){const o=[];let d=0,st=-1,q=false,e=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(e)e=false;else if(c==="\\")e=true;else if(c==='"')q=false;continue}if(c==='"')q=true;else if(c==="{"){if(!d)st=i;d++}else if(c==="}"){d--;if(!d)o.push(t.slice(st,i+1))}}return o}
+function manual(){
+  const db={};let scan=0;
+  for(const t of splitJson($("paste").value)){try{const j=JSON.parse(t);if(j.securities)scan+=ingest(j,db)}catch(e){}}
+  if(!scan){$("diag").textContent="В тексте не найдено данных MOEX (нужен JSON со списком securities).";return}
+  finish(db,scan,"ручная вставка");toast("Данные загружены: "+Object.keys(db).length+" выпусков");
+}
+
+// ---------- Модель ----------
+const usable=()=>Object.values(S.db).filter(b=>b.price&&b.y&&b.dur!=null&&b.MATDATE);
+const yrs=b=>(new Date(b.MATDATE)-Date.now())/31557600000;
+const near=(a,t,k=1)=>[...a].sort((x,y)=>Math.abs(yrs(x)-t)-Math.abs(yrs(y)-t)).slice(0,k);
+const best=(a,k,fn)=>[...a].sort((x,y)=>fn(y)-fn(x)).slice(0,k);
+function weekly(a){const seen=new Set(),o=[];for(const b of best(a,999,b=>b.y)){const k=b.NEXTCOUPON?Math.floor(new Date(b.NEXTCOUPON).getDate()/7):0;if(!seen.has(k)){seen.add(k);o.push(b)}}return o.slice(0,6)}
+// ===== Политика риск-профиля: состав по классам, число бумаг, рейтинг, диверсификация =====
+const RATES=["AAA","AA+","AA","AA-","A+","A","A-","BBB+","BBB","BBB-","ниже BBB-"];
+const rIdx=b=>S.rat[b.SECID]?RATES.indexOf(S.rat[b.SECID]):-1;
+const RP={C:{dur:3,maxW:25,nMin:5,nMax:8,rate:-1,mix:[100,0,0],lim:[100,0,0],d:"только ОФЗ, дюрация до 3 лет, ликвидные выпуски, 5–8 бумаг, доля бумаги ≤ 25%"},
+B:{dur:6,maxW:20,nMin:6,nMax:10,rate:3,mix:[70,10,20],lim:[60,15,25],d:"ОФЗ ≥ 60%, регионы ≤ 15%, корпораты ≤ 25% (рейтинг не ниже AA-, если задан), дюрация до 6 лет, 6–10 бумаг, доля бумаги ≤ 20%"},
+A:{dur:12,maxW:20,nMin:7,nMax:12,rate:6,mix:[40,20,40],lim:[30,20,50],d:"ОФЗ ≥ 30%, регионы ≤ 20%, корпораты ≤ 50% (рейтинг не ниже A-, если задан), дюрация до 12 лет, 7–12 бумаг, доля бумаги ≤ 20%"}};
+const HY=[.5,1,3,5,10,15],tdate=()=>Date.now()+HY[S.hor]*365.25*864e5;
+const durCap=()=>Math.min(RP[S.risk].dur,Math.max(HOR[S.hor][1]*1.5,1.2));
+const gOf=b=>b.corp?(b.cls==="Регион."?1:2):0;
+const nMaxEff=()=>RP[S.risk].nMax+(S.st<=1?6:0);
+const ofzOnly=()=>[1,2,5,6,8].includes(S.st);
+const mixT=()=>{const L=RP[S.risk].lim;return ofzOnly()?[100,0,0]:S.st===7?[100-L[1]-L[2],L[1],L[2]]:RP[S.risk].mix.slice()};
+const issuer=b=>b.corp?(issuerName(b)||b.SECID):"МФ РФ";
+const dedupe=a=>{const s=new Set();return a.filter(b=>{if(!b.corp)return true;const k=issuer(b);if(s.has(k))return false;s.add(k);return true})};
+function pool(noDur){
+  const R=RP[S.risk],cap=durCap();let u=usable().filter(b=>noDur||b.dur<=cap);
+  u=u.filter(b=>{const g=gOf(b);if(!g)return true;if(R.lim[g]<=0)return false;const i=rIdx(b);return i<0||i<=R.rate});
+  if(S.risk==="C"){const v=u.map(b=>b.vol).filter(x=>x>0).sort((a,b)=>a-b),m=v.length?v[Math.floor(v.length/2)]:0;u=u.filter(b=>!b.vol||b.vol>=m*.5)}
+  return u;
+}
+function conflict(){
+  if(S.risk==="C"&&(S.st===2||S.st===5))return`стратегия с длинной дюрацией не подходит консервативному профилю — бумаги ограничены дюрацией ≤ ${f2(durCap())} г.`;
+  if(S.st===7&&S.risk==="C")return"региональные и корпоративные выпуски недоступны консервативному профилю — подобраны ОФЗ.";
+  if(S.st===7)return"доли регионов и корпоратов ограничены лимитами профиля.";return"";
+}
+// недельный профиль купонов бумаги (на 1 ₽ вложений)
+function gvec(b){
+  if(!b.price||!b.NEXTCOUPON||!b.COUPONPERIOD||!b.COUPONVALUE)return null;
+  const g=Array(52).fill(0),dirty=b.price/100*(b.FACEVALUE||1000)+(b.ACCRUEDINT||0),t0=Date.now();let d=new Date(b.NEXTCOUPON);
+  while(+d<t0+364*864e5){const k=Math.floor((+d-t0)/6048e5);if(k>=0&&k<52)g[k]+=b.COUPONVALUE/dirty;d=new Date(+d+b.COUPONPERIOD*864e5)}
+  return g;
+}
+const vr=f=>{const m=f.reduce((a,x)=>a+x,0)/f.length;return f.reduce((a,x)=>a+(x-m)**2,0)};
+function weeklyPick(c,n){
+  const G=new Map();c.forEach(b=>{const g=gvec(b);if(g)G.set(b.SECID,g)});const cand=c.filter(b=>G.has(b.SECID)),ch=[],sum=Array(52).fill(0);
+  while(ch.length<n){let bb=null,bv=1e99;
+    for(const b of cand){if(ch.includes(b)||(b.corp&&ch.some(x=>x.corp&&issuer(x)===issuer(b))))continue;const g=G.get(b.SECID),f=sum.map((x,i)=>x+g[i]),t=f.reduce((a,x)=>a+x,0),v=vr(f)/(t*t||1e-9);if(v<bv){bv=v;bb=b}}
+    if(!bb)break;ch.push(bb);G.get(bb.SECID).forEach((x,i)=>sum[i]+=x)}
+  return ch;
+}
+function pickTarget(u){
+  const R=RP[S.risk],t=tdate(),T=HY[S.hor],mx=T*365*.5,mt=b=>+new Date(b.MATDATE);let used=Math.max(60,T*365*.08),c=[];
+  for(let w=used;;w=Math.round(w*1.5)){used=w;c=u.filter(b=>mt(b)<=t&&mt(b)>=t-w*864e5);if(c.length>=R.nMin||w*1.5>mx)break}
+  let late=false;if(!c.length){c=[...u].filter(b=>mt(b)>t).sort((a,b)=>mt(a)-mt(b)).slice(0,3);late=c.length>0}
+  S.tdInfo={win:Math.round(used),late,found:c.length};
+  const T2=mixT(),out=[];
+  for(const j of [1,2])out.push(...dedupe(best(c.filter(b=>gOf(b)===j),99,b=>b.y)).slice(0,Math.round(R.nMax*T2[j]/100)));
+  const ofz=c.filter(b=>gOf(b)===0).sort((a,b)=>b.y-a.y),seen=new Set();
+  for(const b of ofz){if(out.length>=R.nMax)break;if(!seen.has(b.MATDATE)){seen.add(b.MATDATE);out.push(b)}}
+  for(const b of ofz){if(out.length>=R.nMax)break;if(!out.includes(b))out.push(b)}
+  return out;
+}
+function pickIds(){
+  S.hint=null;S.tdInfo=null;
+  const R=RP[S.risk],T=HOR[S.hor][1],u=pool(S.st===3),of=u.filter(b=>!b.corp),non=u.filter(b=>b.corp);
+  const pd=of.filter(b=>b.cls==="ОФЗ-ПД"),pk=of.filter(b=>b.cls==="ОФЗ-ПК"),inn=of.filter(b=>b.cls==="ОФЗ-ИН");let r=[];
+  switch(S.st){
+   case 0:r=weeklyPick(u,nMaxEff());break;case 1:r=weeklyPick(of,nMaxEff());break;
+   case 2:r=best(pd,5,b=>b.dur);break;
+   case 3:r=pickTarget(u);break;
+   case 4:{const used=[];for(const y of [1,2,3,4,5,6,7]){const c=near(of.filter(b=>!used.includes(b)),y)[0];if(c)used.push(c)}r=used;break}
+   case 5:{const sh=near(of,1,2),lg=best(pd.filter(b=>!sh.includes(b)),2,b=>b.dur);r=[...sh,...lg];S.hint={};sh.forEach(b=>S.hint[b.SECID]=50/sh.length);lg.forEach(b=>S.hint[b.SECID]=50/lg.length);break}
+   case 6:{r=[...inn,...pk];S.hint={};inn.forEach(b=>S.hint[b.SECID]=(pk.length?50:100)/inn.length);pk.forEach(b=>S.hint[b.SECID]=(inn.length?50:100)/pk.length);break}
+   case 7:r=[...dedupe(best(non,99,b=>b.y)).slice(0,6),...best(of,3,b=>b.y)];break;
+   case 8:r=near(pd,Math.max(T,2.5),6);break;
+  }
+  r=dedupe([...new Set(r.filter(Boolean))]);
+  if(!S.hint&&!ofzOnly()&&S.st!==3){const T2=mixT();for(const j of [1,2]){const k=T2[j]>0?Math.max(1,Math.round(R.nMax*T2[j]/100)):0,have=r.filter(b=>gOf(b)===j).length;if(have<k)r.push(...dedupe(best(non.filter(b=>gOf(b)===j&&!r.includes(b)),99,b=>b.y)).slice(0,k-have))}}
+  const want=S.st===3?0:S.hint?3:R.nMin,src=ofzOnly()?of:u,yr=b=>(b.MATDATE||"").slice(0,4);
+  while(r.length<want){const c=best(src.filter(b=>!r.includes(b)&&!(b.corp&&r.some(x=>x.corp&&issuer(x)===issuer(b)))),1,b=>b.y-(r.some(x=>yr(x)===yr(b))?2:0))[0];if(!c)break;r.push(c)}
+  while(r.length>nMaxEff()){let k=-1;for(let i=r.length-1;i>=0;i--)if(!r[i].corp){k=i;break}r.splice(k<0?r.length-1:k,1)}
+  return r.map(b=>b.SECID);
+}
+function mixFix(w,bs){
+  const L=RP[S.risk].lim,mx=[100,L[1],L[2]];
+  for(let k=0;k<3;k++){const g=[0,0,0];bs.forEach((b,i)=>g[gOf(b)]+=w[i]);if(!(g[1]>mx[1]+.01||g[2]>mx[2]+.01))break;
+    w=w.map((x,i)=>{const j=gOf(bs[i]);return j&&g[j]>mx[j]?x*mx[j]/g[j]:x});
+    const g2=[0,0,0];bs.forEach((b,i)=>g2[gOf(b)]+=w[i]);const rest=100-g2[1]-g2[2];
+    if(g2[0]>0)w=w.map((x,i)=>gOf(bs[i])===0?x*rest/g2[0]:x);else{const t=w.reduce((a,b)=>a+b,0)||1;w=w.map(x=>x/t*100)}}
+  return w;
+}
+// стартовые веса: доли классов по профилю, внутри класса — по правилу профиля, лимит на бумагу
+function seedWeights(ids){
+  const R=RP[S.risk],bs=ids.map(i=>S.db[i]),T=mixT(),n=ids.length;
+  let w=bs.map(b=>S.hint?(S.hint[b.SECID]??1):S.risk==="C"?1/(1+b.dur):S.risk==="A"?b.y:1);
+  if(!S.hint){const pr=[0,1,2].filter(j=>bs.some(b=>gOf(b)===j)),tt=pr.reduce((a,j)=>a+T[j],0)||1;
+    pr.forEach(j=>{const ix=bs.map((b,i)=>gOf(b)===j?i:-1).filter(i=>i>=0),sm=ix.reduce((a,i)=>a+w[i],0)||1;ix.forEach(i=>w[i]=w[i]/sm*T[j]/tt*100)})}
+  let sm=w.reduce((a,b)=>a+b,0);if(sm<=0)w=bs.map(()=>100/n);else w=w.map(x=>x/sm*100);
+  const cap=Math.max(R.maxW,100/n+.01);
+  for(let r=0;r<3;r++){for(let k=0;k<6;k++){const ex=w.reduce((a,x)=>a+Math.max(0,x-cap),0);if(ex<.01)break;const fr=w.reduce((a,x)=>a+(x<cap?x:0),0)||1;w=w.map(x=>x>=cap?cap:x+ex*x/fr)}
+    w=mixFix(w,bs)}
+  ids.forEach((id,i)=>S.w[id]=r1(w[i]));normAll();
+}
+// подбор долей под максимально ровный недельный денежный поток
+function weeklyOpt(){
+  const ids=S.ids.filter(i=>S.db[i]&&gvec(S.db[i]));if(ids.length<2)return;
+  const bs=ids.map(i=>S.db[i]),G=bs.map(gvec),n=ids.length,lo=.04,cap=Math.max(RP[S.risk].maxW/100,1/n+.01);
+  const J=w=>{const f=Array(52).fill(0);G.forEach((g,j)=>{for(let k=0;k<52;k++)f[k]+=w[j]*g[k]});const m=f.reduce((a,b)=>a+b,0)/52;return m<=0?1e9:f.reduce((a,x)=>a+(x/m-1)**2,0)/52};
+  const proj=w=>{let v=w.map(x=>Math.min(cap,Math.max(lo,x)));const t=v.reduce((a,b)=>a+b,0);v=v.map(x=>x/t*100);return mixFix(v,bs).map(x=>x/100)};
+  let w=proj(ids.map(i=>(S.w[i]||1)/100)),cur=J(w),lr=.08;
+  for(let it=0;it<300&&lr>1e-5;it++){const gr=w.map((_,j)=>{const w2=w.slice();w2[j]+=1e-4;return(J(proj(w2))-cur)/1e-4}),gn=Math.hypot(...gr)||1,nw=proj(w.map((x,j)=>x-lr*gr[j]/gn)),nj=J(nw);if(nj<cur){w=nw;cur=nj}else lr/=2}
+  ids.forEach((id,j)=>S.w[id]=r1(w[j]*100));normAll();
+}
+// любое изменение параметров конструктора — полная пересборка портфеля
+function auto(){
+  if(S.auto){const T=S.hor;S.st=({C:[3,3,4,4,8,8],B:[3,3,4,0,8,5],A:[3,3,7,2,2,5]})[S.risk][T]}
+  S.ids=pickIds();S.w={};if(S.ids.length){seedWeights(S.ids);if(S.st<=1)weeklyOpt()}
+  renderAll();
+}
+function fitCheck(K){
+  const R=RP[S.risk],cap=durCap(),o=[],inf=[];o.info="";if(!K.L.length)return o;
+  const tot=K.L.reduce((a,l)=>a+l.w,0)||1,sh=[0,0,0];K.L.forEach(l=>sh[gOf(l.b)]+=l.w/tot*100);
+  if(S.st!==3&&K.dur!=null&&K.dur>cap+.01)o.push(`Дюрация портфеля ${f2(K.dur)} г. выше лимита профиля (${f2(cap)} г.)`);
+  if(sh[0]<R.lim[0]-.5)o.push(`ОФЗ ${f2(sh[0])}% — меньше минимума ${R.lim[0]}%`);
+  if(sh[1]>R.lim[1]+.5)o.push(`Региональных ${f2(sh[1])}% при лимите ${R.lim[1]}%`);
+  if(sh[2]>R.lim[2]+.5)o.push(`Корпоративных ${f2(sh[2])}% при лимите ${R.lim[2]}%`);
+  const mx=K.L.reduce((m,l)=>l.w>m.w?l:m,K.L[0]);const mw=Math.max(R.maxW,100/K.L.length+.5);if(mx.w/tot*100>mw+.5)o.push(`Доля «${mx.b.SHORTNAME}» ${f2(mx.w/tot*100)}% выше лимита ${f2(mw,0)}%`);
+  if(K.L.length<R.nMin)o.push(`Мало выпусков (${K.L.length}): для профиля нужно ${R.nMin}–${R.nMax}`);
+  if(K.L.length>nMaxEff())o.push(`Слишком много выпусков (${K.L.length}): до ${nMaxEff()}`);
+  const cn={};K.L.forEach(l=>{if(l.b.corp){const k=issuer(l.b);cn[k]=(cn[k]||0)+1}});for(const k in cn)if(cn[k]>1)o.push(`Несколько выпусков одного эмитента: ${k}`);
+  if(S.st===3){const t=tdate(),w=(S.tdInfo?S.tdInfo.win:60)*864e5;K.L.forEach(l=>{const m=+new Date(l.b.MATDATE);if(m>t)o.push(`«${l.b.SHORTNAME}» погашается ПОСЛЕ срока (${l.b.MATDATE})`);else if(m<t-w)o.push(`«${l.b.SHORTNAME}» погашается раньше окна (${l.b.MATDATE})`)});
+    inf.push(`Целевая дата ${new Date(t).toLocaleDateString("ru-RU")}, окно погашения ${S.tdInfo?S.tdInfo.win:"—"} дн. до неё`)}
+  const un=K.L.filter(l=>l.b.corp&&rIdx(l.b)<0).length;if(un)inf.push(`Рейтинг не задан у ${un} региональных/корпоративных: укажите его в карточке бумаги (в данных MOEX рейтингов нет)`);
+  o.info=inf.join("<br>");return o;
+}
+const perOf=b=>b.COUPONPERIOD?365/b.COUPONPERIOD:2;
+function calc(){
+  const tx=TAX[S.tax],ps=S.ids.map(i=>S.db[i]).filter(Boolean),tw=ps.reduce((a,b)=>a+(S.w[b.SECID]||0),0)||1;
+  // «грязная» цена 1 бумаги = цена + НКД; количество считаем от неё
+  const L=ps.map(b=>{const face=b.FACEVALUE||1000,live=!!(b.price&&b.y),dirty=live?b.price/100*face+(b.ACCRUEDINT||0):null,amt=S.cap*(S.w[b.SECID]||0)/tw;
+    return{b,live,face,dirty,amt,qty:live?Math.floor(amt/dirty):0,per:perOf(b),w:S.w[b.SECID]||0}});
+  let cash=S.cap-L.reduce((s,l)=>s+(l.live?l.qty*l.dirty:0),0);
+  for(;;){const c=L.filter(l=>l.live&&l.dirty<=cash+1e-9).sort((a,b)=>(b.amt-b.qty*b.dirty)-(a.amt-a.qty*a.dirty))[0];if(!c)break;c.qty++;cash-=c.dirty}
+  let spent=0,gc=0,nc=0,wy=0,wd=0,fr=0,nkd=0;const cal=Array(12).fill(0),wk=Array(52).fill(0),m0=new Date().getMonth();
+  L.forEach(l=>{const b=l.b;l.sum=l.live?l.qty*l.dirty:0;l.cg=(b.COUPONVALUE||0)*l.per*l.qty;
+    spent+=l.sum;gc+=l.cg;nc+=l.cg*(1-tx[1]);wy+=(b.y||0)*l.sum;wd+=(b.dur||0)*l.sum;nkd+=l.live?l.qty*(b.ACCRUEDINT||0):0;if(l.sum>0)fr+=l.per;
+    if(l.qty>0&&b.NEXTCOUPON&&b.COUPONPERIOD&&b.COUPONVALUE){let d=new Date(b.NEXTCOUPON);const end=Date.now()+365*864e5;while(d<end){if(d>=Date.now()){const k=(d.getMonth()-m0+12)%12;cal[k]+=b.COUPONVALUE*l.qty*(1-tx[1]);const wi=Math.floor((+d-Date.now())/6048e5);if(wi>=0&&wi<52)wk[wi]+=b.COUPONVALUE*l.qty*(1-tx[1])}d=new Date(+d+b.COUPONPERIOD*864e5)}}});
+  const ytm=spent?wy/spent:null;
+  return{L,spent,cash:S.cap-spent,gc,nc,nkd,ytm,dur:spent?wd/spent:null,fr,ytmNet:ytm==null?null:ytm*(1-tx[1]),cal,wk,m0,tw};
+}
+const r1=v=>Math.round(v*10)/10;
+function normAll(){const ids=S.ids.filter(i=>S.db[i]);if(!ids.length)return;const t=ids.reduce((a,i)=>a+(S.w[i]||0),0)||1;ids.forEach(i=>S.w[i]=r1((S.w[i]||0)/t*100));
+  const d=r1(100-ids.reduce((a,i)=>a+S.w[i],0));S.w[ids[ids.length-1]]=r1(S.w[ids[ids.length-1]]+d)}
+// изменили одну долю — остальные пропорционально пересчитываются так, чтобы итог был ровно 100%
+function setWeight(id,v){
+  const o=S.ids.filter(i=>i!==id&&S.db[i]);v=Math.max(5,Math.min(v,o.length?100-5*o.length:100));
+  const so=o.reduce((a,i)=>a+(S.w[i]||0),0),rest=100-v;
+  o.forEach(i=>S.w[i]=r1(so>0?(S.w[i]||0)/so*rest:rest/o.length));
+  S.w[id]=r1(100-o.reduce((a,i)=>a+S.w[i],0));
+}
+
+// ---------- Вкладки ----------
+function go(i){
+  i=Math.max(0,Math.min(TABS.length-1,i));const d=i>S.tab?1:-1;S.tab=i;
+  $$(".panel").forEach(p=>{const k=PID.indexOf(p.id);p.hidden=k!==i;if(k===i)p.style.setProperty("--dx",d*40+"px")});
+  $$("#tabs button").forEach((b,k)=>{b.setAttribute("aria-selected",k===i)});
+  $("panels").scrollTop=0;if(i!==3&&$("cwrap").classList.contains("full"))curveFull(false);if(i===3){if(LM.matches)curveFull(true);else requestAnimationFrame(drawCurve)}cta();mini();navigator.vibrate&&navigator.vibrate(8);
+}
+$("tabs").innerHTML=TABS.map((t,i)=>`<button role="tab" data-i="${i}"><i>${ICO[i]}</i><span>${t}</span></button>`).join("");
+$$("#tabs button").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200)}
+function chips(el,items,cur,fn){$(el).innerHTML=items.map((t,i)=>`<button class="${cur(i)?"on":""}" data-i="${i}">${t}</button>`).join("");$(el).querySelectorAll("button").forEach(b=>b.onclick=()=>fn(+b.dataset.i))}
+
+// ---------- Обзор ----------
+const avg=a=>a.length?a.reduce((s,b)=>s+b.y,0)/a.length:null;
+function rOver(){
+  const live=S.ch!=="",pxActive=S.proxyEnabled&&!!(S.proxyUrl||"").trim();
+  $("st").innerHTML=S.busy?`<span class="dot" style="background:var(--warn)"></span>обновление…`:live?`<span class="dot ok"></span>${S.ch} · ${msk(S.ts)}`:`<span class="dot"></span>нет связи`;
+  $("stats").innerHTML=[["Просканировано",S.scan||NA],["Отсеяно",S.scan?S.sieved:NA],["В базе",Object.keys(S.db).length||NA],["С живой ценой",S.live||NA]].map(([a,b])=>`<div class="tile"><b>${b}</b><span>${a}</span></div>`).join("");
+  $("diag").textContent=(live?`Источник: ${S.ch}, ${msk(S.ts)} МСК. `:(pxActive?"Не удалось загрузить данные через указанный прокси":"Котировки недоступны: ни один канал не ответил")+(S.errs.length?" ("+S.errs.join("; ")+")":"")+". "+(location.host.includes("androidplatform.net")?"Запущено как APK: укажите прокси выше или загрузите данные вручную. ":""))+`Обновление через ${Math.floor(S.left/60)}:${String(S.left%60).padStart(2,"0")}.`;
+  if($("pxst"))$("pxst").textContent=pxActive?"Активен прокси-режим":"Прямой режим (прокси выключен)";
+  if($("pxoff"))$("pxoff").disabled=!pxActive;
+  if($("pxbox"))$("pxbox").classList.toggle("warn",!live&&!S.busy);
+  if($("pxcert"))$("pxcert").hidden=live||S.busy||pxActive;
+  $("l1").href=bUrl("TQOB");$("l2").href=bUrl("TQCB");
+  const kr=+$("kr").value,inf=+$("inf").value,u=usable(),pd=u.filter(b=>b.cls==="ОФЗ-ПД");
+  if(!u.length){$("analyst").innerHTML=`<p>${NA}: нужны живые котировки MOEX.</p>`;return}
+  const sh=avg(pd.filter(b=>b.dur<=2)),lg=avg(pd.filter(b=>b.dur>=5)),L=[];
+  L.push(`Реальная ключевая ставка: <b>${f2(kr-inf)} п.п.</b> (${f2(kr)}% − инфляция ${f2(inf)}%). `+(kr-inf>6?"Деньги дорогие: фиксировать доходность выгодно.":kr-inf>2?"Реальная ставка положительная: облигации привлекательнее инфляции.":"Реальная ставка низкая: избегайте длинной дюрации без премии."));
+  if(sh!=null&&lg!=null){const sl=lg-sh;L.push(`Наклон кривой ОФЗ-ПД: <b>${sl>=0?"+":""}${f2(sl)} п.п.</b> (длинные ${f2(lg)}% против коротких ${f2(sh)}%). `+(sl<-.5?"Кривая инвертирована: рынок ждёт снижения ставки — длинные ОФЗ дают потенциал роста цены, но с высокой волатильностью.":sl>.5?"Кривая нормальная: за дюрацию платят премией.":"Кривая плоская: удлинять дюрацию ради доходности нет смысла."))}
+  const t=best(u,1,b=>b.y)[0];L.push(`Максимальная YTM в базе: <b>${t.SHORTNAME} — ${f2(t.y)}%</b>, дюрация ${f2(t.dur)} г. Высокая доходность — плата за риск, проверяйте ликвидность.`);
+  L.push("Консервативный профиль: ОФЗ-ПК и ПД с дюрацией до 2 лет. Сбалансированный: лестница 1–7 лет. Агрессивный: длинные ПД на ожидании снижения ставки.");
+  L.push('<span class="mut">Расчёты информационные и не являются индивидуальной инвестиционной рекомендацией.</span>');
+  $("analyst").innerHTML="<p style='margin-top:0'>"+L.join("</p><p>")+"</p>";
+}
+
+// ---------- Бумаги ----------
+const CF=[["port","💼 Мой портфель"],["all","Все"],["ОФЗ-ПД","ОФЗ-ПД"],["ОФЗ-ПК","ОФЗ-ПК"],["ОФЗ-ИН","ОФЗ-ИН"],["Регион.","Регион."],["Корп.","Корп."],["monthly","Ежемесячный купон"],["liq","Ликвидные"],["fav","★"],["fit","✓ Профиль"]];
+const curY=b=>b.price&&b.COUPONVALUE?b.COUPONVALUE*perOf(b)/(b.price/100*(b.FACEVALUE||1000))*100:null;
+const SK={y:b=>b.y,dur:b=>b.dur==null?null:-b.dur,mat:b=>b.MATDATE?-new Date(b.MATDATE):null,cy:curY,vol:b=>b.vol};
+function toggleFav(id){const i=S.fav.indexOf(id);i<0?S.fav.push(id):S.fav.splice(i,1);rBonds();save()}
+function rBonds(){
+  const all=Object.values(S.db),fit=new Set(pool().map(b=>b.SECID)),K=calc(),lm=Object.fromEntries(K.L.map(l=>[l.b.SECID,l]));
+  const matchFilter=(b,f)=>f==="all"||(f==="port"?S.ids.includes(b.SECID):f==="fav"?S.fav.includes(b.SECID):f==="fit"?fit.has(b.SECID):f==="monthly"?(b.COUPONPERIOD!=null&&b.COUPONPERIOD>0&&b.COUPONPERIOD<=35):f==="liq"?(b.vol!=null&&b.vol>=1e6):b.cls===f);
+  const ok=matchFilter;
+  chips("chips",CF.map(c=>`${c[1]} (${all.filter(b=>ok(b,c[0])).length})`),i=>CF[i][0]===S.flt,i=>{S.flt=CF[i][0];rBonds()});
+  const q=$("q").value.trim().toLowerCase(),k=SK[$("sort").value];
+  let a=all.filter(b=>ok(b,S.flt)&&(!q||(b.SHORTNAME+b.SECID+(b.ISIN||"")+(b.SECNAME||"")).toLowerCase().includes(q)));
+  a.sort((x,y)=>(k(y)??-1e15)-(k(x)??-1e15));
+  $("cnt").textContent=all.length?`Показано ${a.length} из ${all.length}. «✓ Профиль» — бумаги, допустимые вашим риск-профилем.`:NA+": нет загруженных данных MOEX.";
+  if(S.flt==="port")$("cnt").textContent=S.ids.length?`В портфеле ${K.L.length} бумаг на ${f0(K.spent)} ₽ · остаток ${f0(K.cash)} ₽ · YTM ${K.ytm==null?NA:f2(K.ytm)+"%"}`:"Портфель пуст: соберите его во вкладке «Конструктор».";
+  $("blist").innerHTML=a.map(b=>`<button class="b" data-id="${b.SECID}" style="border-left:4px solid ${CC[b.cls]}"><b><span class="star" data-s="${b.SECID}">${S.fav.includes(b.SECID)?"★":"☆"}</span>${b.SHORTNAME}</b><span class="y">${b.price&&b.y?f2(b.y)+"%":"—"}</span><span class="s">${b.cls} · погашение ${b.MATDATE||NA}</span><span class="s" style="text-align:right">${b.price?f2(b.price)+"% · ":""}${b.dur!=null?f2(b.dur)+" г.":""}${!b.price?NA:""}</span>${lm[b.SECID]?`<span class="s" style="grid-column:1/3;color:var(--acc);font-weight:600">💼 В портфеле: ${f2(lm[b.SECID].w/K.tw*100)}% · ${f0(lm[b.SECID].qty)} шт. · ${f0(lm[b.SECID].sum)} ₽</span>`:""}</button>`).join("");
+  $$("#blist .b").forEach(e=>e.onclick=()=>sheet(e.dataset.id));
+  $$("#blist .star").forEach(e=>e.onclick=ev=>{ev.stopPropagation();toggleFav(e.dataset.s)});
+}
+const riskTag=b=>{const m=b.dur!=null&&b.y!=null?b.dur/(1+b.y/100):null;return(b.corp?"кредитный риск: корпоративный":"кредитный риск: суверенный (Минфин РФ)")+" · риск ставки: "+(m==null?NA:m<2?"низкий":m<5?"средний":"высокий")};
+const OFZ_NOTE={"ОФЗ-ПД":"Эмитент — Министерство финансов РФ. Облигация с постоянным купоном: надёжность суверенного заёмщика, но цена чувствительна к ключевой ставке — чем длиннее выпуск, тем сильнее.","ОФЗ-ПК":"Эмитент — Министерство финансов РФ. Купон переменный и привязан к ставке денежного рынка (RUONIA): цена почти не зависит от ставки, выпуск защищает от её роста.","ОФЗ-ИН":"Эмитент — Министерство финансов РФ. Номинал индексируется на инфляцию: защищает реальную доходность; купон невысокий, ликвидность обычно ниже, чем у ОФЗ-ПД."};
+const issuerName=b=>{const o=[];for(const t of (b.SECNAME||b.SHORTNAME||"").replace(/["«»]/g,"").split(/\s+/)){if(/^(БО|ПБО|КО|об|обл|серия|\d)/i.test(t)||/^\d{3}[PР]/i.test(t))break;o.push(t)}return o.join(" ").replace(/\b(ПАО|ООО|АО|ОАО|МФК|КБ)\b/g,"").trim()};
+async function remark(b){
+  if(!b.corp)return{t:OFZ_NOTE[b.cls]||NA,src:"структура выпуска ОФЗ"};
+  if(S.rem[b.SECID])return S.rem[b.SECID];
+  const n=issuerName(b);if(!n)throw 0;
+  const u=`https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(n+" компания")}&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exchars=450&format=json&origin=*&redirects=1`;
+  const j=await fetchWithTimeout(u).then(r=>r.json()),pg=Object.values((j.query||{}).pages||{})[0];
+  if(!pg||!pg.extract)throw 0;
+  return S.rem[b.SECID]={t:pg.extract,title:pg.title,link:"https://ru.wikipedia.org/?curid="+pg.pageid,src:"Википедия, автопоиск по названию выпуска"};
+}
+
+// ---------- Оферты, амортизация и график выплат (bondization.json) ----------
+const bondizationUrl=secid=>`${base}statistics/engines/stock/markets/bonds/bondization/${encodeURIComponent(secid)}.json?iss.meta=off`;
+window.bondizationUrl=bondizationUrl;
+async function loadBondization(id){
+  const out=$("bzout");if(!out)return;
+  out.hidden=false;out.textContent="Загрузка графика выплат и оферт…";
+  const u=bondizationUrl(id),pxActive=S.proxyEnabled&&!!(S.proxyUrl||"").trim();
+  const target=pxActive?buildProxyUrl(S.proxyUrl,u):u;
+  try{
+    const r=await fetchWithTimeout(target);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    const today=new Date().toISOString().slice(0,10);
+    const coups=rows(j.coupons).filter(c=>(c.coupondate||"")>=today).sort((a,b)=>(a.coupondate||"").localeCompare(b.coupondate||""));
+    const offs=rows(j.offers).filter(o=>(o.offerdate||"")>=today).sort((a,b)=>(a.offerdate||"").localeCompare(b.offerdate||""));
+    const ams=rows(j.amortizations).filter(a=>(a.amortdate||"")>=today).sort((a,b)=>(a.amortdate||"").localeCompare(b.amortdate||""));
+    const sec=[];
+    sec.push("<b>Ближайшие купоны</b><br>"+(coups.length?`<table><tr><th>Дата</th><th>Сумма</th><th>Ставка</th></tr>${coups.slice(0,6).map(c=>`<tr><td>${esc(c.coupondate||NA)}</td><td>${c.value!=null?f2(c.value)+" "+(esc(c.faceunit||"₽")):NA}</td><td>${c.valueprc!=null?f2(c.valueprc)+"%":NA}</td></tr>`).join("")}</table>`+ (coups.length>6?`<div class="mut">Ещё купонов в графике: ${coups.length-6}</div>`:""):NA));
+    sec.push("<b>Оферты (put/call)</b><br>"+(offs.length?`<table><tr><th>Дата</th><th>Тип</th><th>Цена</th></tr>${offs.map(o=>`<tr><td>${esc(o.offerdate||NA)}</td><td>${esc(o.offertype||"оферта")}</td><td>${o.price!=null?f2(o.price)+"%":(o.value!=null?f2(o.value)+" ₽":NA)}</td></tr>`).join("")}</table>`:NA));
+    sec.push("<b>Амортизация номинала</b><br>"+(ams.length?`<table><tr><th>Дата</th><th>Доля</th><th>Выплата</th></tr>${ams.map(a=>`<tr><td>${esc(a.amortdate||NA)}</td><td>${a.valueprc!=null?f2(a.valueprc)+"%":NA}</td><td>${a.value!=null?f2(a.value)+" "+(esc(a.faceunit||"₽")):NA}</td></tr>`).join("")}</table>`:NA));
+    out.innerHTML=sec.join('<div style="margin-top:8px"></div>')+'<div class="mut" style="margin-top:6px">Источник: '+(pxActive?"прокси → ":"")+'MOEX ISS bondization</div>';
+  }catch(e){
+    out.innerHTML=`<b>${NA}</b>: не удалось загрузить график выплат и оферт (${esc((e&&e.message)||e)}).`;
+  }
+}
+function sheet(id){
+  const b=S.db[id];if(!b)return;const face=b.FACEVALUE||1000,v=(x,f)=>x==null||x===""?NA:f?f(x):x,live=b.price&&b.y;
+  const dirty=b.price?b.price/100*face+(b.ACCRUEDINT||0):null,kr=+$("kr").value,inf=+$("inf").value;
+  const R=[["ISIN",b.ISIN||NA],["Тикер",b.SECID],["Выпуск",b.SECNAME||b.SHORTNAME],["Класс",b.cls],["Листинг",v(b.LISTLEVEL,x=>x+"-й уровень")],["Номинал",f2(face)+" ₽"],
+  ["Цена",v(b.price,x=>f2(x)+"%")],["Цена в рублях",b.price?f2(b.price/100*face)+" ₽":NA],["НКД",v(b.ACCRUEDINT,x=>f2(x)+" ₽")],["Цена покупки с НКД",v(dirty,x=>f2(x)+" ₽")],
+  ["Ставка купона",v(b.COUPONPERCENT,x=>f2(x)+"%")],["Купон, ₽",v(b.COUPONVALUE,x=>f2(x))],["Выплат в год",b.COUPONPERIOD?f2(perOf(b),1):NA],["Ближайший купон",v(b.NEXTCOUPON)],
+  ["Текущая доходность",v(curY(b),x=>f2(x)+"%")],["YTM",v(b.y,x=>f2(x)+"%")],["YTM − инфляция",b.y!=null?f2(b.y-inf)+" п.п.":NA],["YTM − ключевая",b.y!=null?f2(b.y-kr)+" п.п.":NA],
+  ["Дюрация",v(b.dur,x=>f2(x)+" г.")],["Мод. дюрация",b.dur!=null&&b.y!=null?f2(b.dur/(1+b.y/100))+" г.":NA],["Погашение",v(b.MATDATE)],["Лет до погашения",b.MATDATE?f2(yrs(b)):NA],
+  ["Оборот за день",v(b.vol,x=>f0(x)+" ₽")],["Объём выпуска",v(b.ISSUESIZE,x=>f0(x)+" шт.")],["Лот",v(b.LOTSIZE,x=>x+" шт.")]];
+  const fit=pool().some(x=>x.SECID===id);
+  $("sbody").innerHTML=`<div class="grab"></div><div class="row" style="justify-content:space-between"><h2 style="margin:0;font:700 18px Georgia,serif">${b.SHORTNAME} ${live?'<span class="badge">MOEX</span>':NOB}</h2><span><button id="sfav" aria-label="Избранное">${S.fav.includes(id)?"★":"☆"}</button> <button id="sx" aria-label="Закрыть">✕</button></span></div>
+  <p class="mut" style="margin:6px 0">${riskTag(b)}${live?" · "+(fit?"✓ допустима вашим профилем":"⚠ вне ограничений вашего профиля"):""}</p>
+  <div class="note" id="rem" data-id="${id}">Загрузка описания эмитента…</div><div class="note" id="rsk"></div>${b.corp?`<label class="mut">Кредитный рейтинг эмитента (укажите по данным АКРА / Эксперт РА)<br><select id="srat"><option value="">не задан</option>${RATES.map(r=>`<option ${S.rat[id]===r?"selected":""}>${r}</option>`).join("")}</select></label>`:""}
+  <dl style="margin:12px 0">${R.map(([a,c])=>`<dt>${a}</dt><dd>${c}</dd>`).join("")}</dl><div class="row"><button id="sadd" class="on" ${live?"":"disabled"}>＋ Добавить в портфель</button><button id="bzbtn" type="button">📅 График выплат / оферты</button></div><div id="bzout" class="note" hidden style="margin-top:10px"></div>`;
+  $("sheet").classList.add("open");$("sx").onclick=()=>$("sheet").classList.remove("open");
+  $("rsk").innerHTML=riskHtml(b);
+  $("srat")&&($("srat").onchange=e=>{e.target.value?S.rat[id]=e.target.value:delete S.rat[id];save();$("rsk").innerHTML=riskHtml(b);toast("Рейтинг сохранён — учтётся при пересборке портфеля")});
+  $("sfav").onclick=()=>{toggleFav(id);$("sfav").textContent=S.fav.includes(id)?"★":"☆"};
+  $("sadd").onclick=()=>{if(!S.ids.includes(id))S.ids.push(id);S.w[id]=S.w[id]||10;setWeight(id,S.w[id]);S.auto=false;$("auto").checked=false;$("sheet").classList.remove("open");renderAll();toast("Добавлено в портфель")};
+  $("bzbtn").onclick=()=>loadBondization(id);
+  remark(b).then(r=>{const e=$("rem");if(!e||e.dataset.id!==id)return;e.textContent="";const t=document.createElement("div");t.textContent=r.t;e.append(t);
+    const m=document.createElement("div");m.className="mut";m.style.marginTop="6px";m.textContent="Источник: "+r.src+(r.title?` («${r.title}») — проверьте, что это ваш эмитент. `:". ")+(b.corp?"Кредитное качество оценивайте по рейтингам АКРА / Эксперт РА (в данных MOEX их нет).":"");e.append(m)})
+   .catch(()=>{const e=$("rem");if(e&&e.dataset.id===id)e.textContent=NA+": описание эмитента не удалось загрузить."+(b.corp?" Кредитное качество оценивайте по рейтингам АКРА / Эксперт РА.":"")});
+}
+// ===== Риск по бумаге: считается из живых данных MOEX при каждом обновлении, ничего не хранится =====
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ofzY(d){const a=usable().filter(x=>x.cls==="ОФЗ-ПД").sort((x,y)=>x.dur-y.dur);if(a.length<2)return null;if(d<=a[0].dur)return a[0].y;for(let i=1;i<a.length;i++)if(d<=a[i].dur){const t=(d-a[i-1].dur)/((a[i].dur-a[i-1].dur)||1);return a[i-1].y+t*(a[i].y-a[i-1].y)}return a[a.length-1].y}
+function riskModel(b){
+  const it=[];let sc=0;const ofz=!b.corp,m=b.dur!=null&&b.y!=null?b.dur/(1+b.y/100):null;
+  if(ofz)it.push("Кредитный риск: суверенный — обязательства Правительства РФ.");
+  else if(b.cls==="Регион.")it.push("Региональный/муниципальный долг: риск зависит от бюджета региона и поддержки федерального центра.");
+  if(m!=null){it.push(`Процентный риск: модиф. дюрация ${f2(m)} г. — рост ставки на 1 п.п. снизит цену примерно на ${f2(m)}%.`);sc+=m>5?2:m>2?1:0}
+  if(!ofz){
+    const oy=b.dur!=null?ofzY(b.dur):null;
+    if(oy!=null&&b.y!=null){const sp=b.y-oy;it.push(`Кредитный спред к кривой ОФЗ: ${sp>=0?"+":""}${f2(sp)} п.п. — `+(sp>5?"рынок закладывает высокий риск.":sp>3?"заметная премия за риск.":sp>1.5?"умеренная премия.":"небольшая премия."));sc+=sp>5?3:sp>3?2:sp>1.5?1:0}
+    else it.push("Кредитный спред: "+NA+" (мало данных по кривой ОФЗ).");
+    if(b.price!=null&&b.price<90){it.push(`Цена ${f2(b.price)}% номинала: дисконт указывает на повышенную оценку риска рынком.`);sc+=b.price<80?2:1}
+    if(b.LISTLEVEL>1){it.push(`Уровень листинга ${b.LISTLEVEL}: требования к раскрытию и качеству эмитента ниже, чем у 1-го уровня.`);sc+=b.LISTLEVEL>2?2:1}
+    const sz=b.ISSUESIZE?b.ISSUESIZE*(b.FACEVALUE||1000)/1e9:null;if(sz!=null&&sz<1){it.push(`Малый выпуск (${f2(sz)} млрд ₽): ниже ликвидность.`);sc+=1}
+    if(b.vol==null)it.push("Оборот за день: "+NA+".");else if(b.vol<1e6){it.push(`Низкий оборот за день (${f0(b.vol)} ₽): быстро продать может быть трудно.`);sc+=1}
+    if(yrs(b)>7){it.push("Длинный срок (> 7 лет): выше риск изменения финансового положения эмитента.");sc+=1}
+    const ri=rIdx(b);
+    if(ri<0){it.push("Рейтинг не указан: в данных MOEX его нет, можно задать вручную ниже.");sc+=1}
+    else if(ri>=7){it.push(`Рейтинг (задан вручную) в зоне BBB и ниже: ${RATES[ri]}.`);sc+=3}
+    else if(ri>=4){it.push(`Рейтинг (задан вручную) ${RATES[ri]}: средне-высокий уровень.`);sc+=1}
+  }
+  const lv=sc<=1?"низкий":sc<=3?"умеренный":sc<=5?"повышенный":"высокий",col=sc<=1?"#15803d":sc<=3?"#a16207":sc<=5?"#ea580c":"#dc2626";
+  return{lv,col,items:it};
+}
+const riskBadge=b=>{const r=riskModel(b);return`<span class="badge" style="background:${r.col};color:#fff">риск: ${r.lv}</span>`};
+function riskHtml(b){const r=riskModel(b);return`<b>Риск по бумаге: <span style="color:${r.col}">${r.lv}</span></b><ul style="margin:6px 0 0;padding-left:18px">${r.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="mut">Считается по текущим данным MOEX и обновляется вместе с котировками. Не заменяет анализ отчётности эмитента.</div>`}
+// Подбор профиля по вопросам
+function quiz(){
+  const Q=[["Портфель упал на 10% за полгода. Ваши действия?",["Продам всё","Подожду восстановления","Докуплю дешевле"]],["Опыт инвестирования","Нет|1–3 года|Более 3 лет".split("|")],["Могут ли деньги понадобиться в течение года?",["Да","Возможно","Нет"]],["Что важнее?",["Сохранить капитал","Баланс","Максимум доходности"]]],A=Q.map(()=>null);
+  const paint=()=>{$("sbody").innerHTML=`<div class="grab"></div><div class="row" style="justify-content:space-between"><h2 style="margin:0;font:700 18px Georgia,serif">Подбор риск-профиля</h2><button id="sx">✕</button></div>`+Q.map((q,i)=>`<p><b>${q[0]}</b></p><div class="chips">${q[1].map((o,j)=>`<button data-q="${i}" data-j="${j}" class="${A[i]===j?"on":""}">${o}</button>`).join("")}</div>`).join("")+`<p><button id="qok" class="on" ${A.includes(null)?"disabled":""}>Определить профиль</button></p>`;
+    $("sx").onclick=()=>$("sheet").classList.remove("open");$$("#sbody [data-q]").forEach(b=>b.onclick=()=>{A[+b.dataset.q]=+b.dataset.j;paint()});
+    $("qok").onclick=()=>{const t=A.reduce((a,b)=>a+b,0);S.risk=t<=2?"C":t<=5?"B":"A";$("sheet").classList.remove("open");auto(true);toast("Профиль: "+RISK.find(r=>r[0]===S.risk)[1])}};
+  paint();$("sheet").classList.add("open");
+}
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("open")};
+$("q").oninput=rBonds;$("sort").onchange=rBonds;
+
+// ---------- Кривая доходности (масштабируемая) ----------
+const V={x0:0,x1:10,y0:5,y1:25},CC={"ОФЗ-ПД":"#14b8a6","ОФЗ-ПК":"#f59e0b","ОФЗ-ИН":"#8b5cf6","Корп.":"#f43f5e","Регион.":"#3b82f6"};
+let PTS=[],G={W:0,H:0};const L0=44,B0=28,T0=10,R0=10;
+function fitView(){const p=usable();if(!p.length)return;const kr=+$("kr").value,xs=p.map(b=>b.dur),ys=p.map(b=>b.y);V.x0=Math.max(0,Math.min(...xs)-.3);V.x1=Math.max(...xs)+.5;V.y0=Math.min(...ys,kr)-1;V.y1=Math.max(...ys,kr)+1}
+function polyfit(xs,ys,n){const m=n+1,A=Array.from({length:m},()=>Array(m+1).fill(0));for(let k=0;k<xs.length;k++)for(let i=0;i<m;i++){for(let j=0;j<m;j++)A[i][j]+=xs[k]**(i+j);A[i][m]+=ys[k]*xs[k]**i}
+ for(let i=0;i<m;i++){let p=i;for(let r=i+1;r<m;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];if(Math.abs(A[i][i])<1e-12)return null;for(let r=0;r<m;r++)if(r!==i){const f=A[r][i]/A[i][i];for(let c=i;c<=m;c++)A[r][c]-=f*A[i][c]}}
+ return A.map((r,i)=>r[m]/r[i])}
+function ticks(a,b){const r=(b-a)/5,m=10**Math.floor(Math.log10(r)),f=r/m,s=(f<1.5?1:f<3?2:f<7?5:10)*m,o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)o.push(+v.toFixed(8));return o}
+function drawCurve(){
+  const c=$("cc"),r=c.getBoundingClientRect();if(r.width<10)return;const dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
+  const x=c.getContext("2d"),W=r.width,H=r.height,cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();G={W,H};x.setTransform(dpr,0,0,dpr,0,0);
+  const sx=v=>L0+(v-V.x0)/(V.x1-V.x0)*(W-L0-R0),sy=v=>H-B0-(v-V.y0)/(V.y1-V.y0)*(H-B0-T0);
+  x.fillStyle=col("--mut");x.strokeStyle=col("--line");x.font="11px system-ui";x.lineWidth=1;
+  x.textAlign="center";ticks(V.x0,V.x1).forEach(v=>{x.beginPath();x.moveTo(sx(v),T0);x.lineTo(sx(v),H-B0);x.stroke();x.fillText(f2(v,v%1?1:0),sx(v),H-10)});
+  x.textAlign="right";ticks(V.y0,V.y1).forEach(v=>{x.beginPath();x.moveTo(L0,sy(v));x.lineTo(W-R0,sy(v));x.stroke();x.fillText(f2(v,v%1?1:0)+"%",L0-4,sy(v)+4)});
+  x.save();x.beginPath();x.rect(L0,T0,W-L0-R0,H-B0-T0);x.clip();
+  const kr=+$("kr").value,inf=+$("inf").value;x.setLineDash([5,4]);x.lineWidth=1.5;
+  [[kr,col("--bad"),"Ключевая"],[inf,col("--warn"),"Инфляция"]].forEach(([v,cl,t])=>{x.strokeStyle=cl;x.fillStyle=cl;x.beginPath();x.moveTo(L0,sy(v));x.lineTo(W-R0,sy(v));x.stroke();x.textAlign="left";x.fillText(t,L0+4,sy(v)-4)});x.setLineDash([]);
+  const u=usable(),pd=u.filter(b=>b.cls==="ОФЗ-ПД");
+  if(pd.length>=4){const co=polyfit(pd.map(b=>b.dur),pd.map(b=>b.y),2);if(co){const a=Math.min(...pd.map(b=>b.dur)),z=Math.max(...pd.map(b=>b.dur));x.strokeStyle=col("--acc");x.lineWidth=2.5;x.beginPath();for(let i=0;i<=60;i++){const t=a+(z-a)*i/60,y=co[0]+co[1]*t+co[2]*t*t;i?x.lineTo(sx(t),sy(y)):x.moveTo(sx(t),sy(y))}x.stroke()}}
+  PTS=u.map(b=>({id:b.SECID,px:sx(b.dur),py:sy(b.y)}));const zoomed=(V.x1-V.x0)<4,K=calc();
+  u.forEach((b,i)=>{const inP=S.ids.includes(b.SECID),sel=S.sel===b.SECID,P=PTS[i];x.fillStyle=CC[b.cls];x.beginPath();x.arc(P.px,P.py,sel?8:5,0,7);x.fill();
+   if(inP){x.strokeStyle=col("--acc");x.lineWidth=3;x.beginPath();x.arc(P.px,P.py,10,0,7);x.stroke()}
+   if(sel){x.strokeStyle=col("--ink");x.lineWidth=2;x.beginPath();x.arc(P.px,P.py,8,0,7);x.stroke()}
+   if(zoomed||inP){x.fillStyle=col("--ink");x.textAlign="left";x.font="11px system-ui";x.fillText(b.SHORTNAME+(inP?" "+f0(wOf(K,b.SECID))+"%":""),P.px+12,P.py+4)}});
+  if(K.dur!=null&&K.ytm!=null){const px=sx(K.dur),py=sy(K.ytm);x.fillStyle=col("--acc");x.strokeStyle=col("--card");x.lineWidth=2;x.beginPath();x.moveTo(px,py-11);x.lineTo(px+9,py);x.lineTo(px,py+11);x.lineTo(px-9,py);x.closePath();x.fill();x.stroke();x.fillStyle=col("--ink");x.font="bold 12px system-ui";x.textAlign="left";x.fillText("Портфель "+f2(K.ytm)+"%",px+12,py-8)}
+  if(S.sel){const t=u.findIndex(b=>b.SECID===S.sel);if(t>=0){const b=u[t],P=PTS[t],txt=`${b.SHORTNAME} · YTM ${f2(b.y)}% · ${f2(b.dur)} г.`;x.font="bold 12px system-ui";const tw=(x.measureText(txt).width||150)+12,bx=Math.min(Math.max(P.px-tw/2,L0+2),W-R0-tw-2),by=Math.max(P.py-36,T0+2);x.fillStyle=col("--ink");x.fillRect(bx,by,tw,22);x.fillStyle=col("--card");x.textAlign="left";x.fillText(txt,bx+6,by+15)}}
+  x.restore();
+  $("cleg").innerHTML=u.length?["ОФЗ-ПД","ОФЗ-ПК","ОФЗ-ИН","Регион.","Корп."].map(k=>`<span><span style="color:${CC[k]}">●</span> ${k}</span>`).join(" ")+' <span><span style="color:var(--acc)">━</span> тренд ОФЗ-ПД</span> <span><span style="color:var(--acc)">◯</span> в портфеле</span> <span><span style="color:var(--acc)">◆</span> портфель</span>':NA+": нет живых котировок для построения кривой.";
+}
+function zoomAt(cx,cy,f){
+  const W=G.W-L0-R0,H=G.H-B0-T0,dx=V.x0+(cx-L0)/W*(V.x1-V.x0),dy=V.y0+(1-(cy-T0)/H)*(V.y1-V.y0);
+  if(f<1&&((V.x1-V.x0)*f<.2||(V.y1-V.y0)*f<.3))return;
+  V.x0=dx-(dx-V.x0)*f;V.x1=dx+(V.x1-dx)*f;V.y0=dy-(dy-V.y0)*f;V.y1=dy+(V.y1-dy)*f;drawCurve();
+}
+(()=>{
+  const c=$("cc"),P=new Map();let moved=0,pd0=0;
+  const pos=e=>{const r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));moved=0;if(P.size===2)pd0=dist()};
+  c.onpointermove=e=>{
+    if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=pos(e);
+    if(P.size===1){const dx=n.x-o.x,dy=n.y-o.y,sxw=dx/(G.W-L0-R0)*(V.x1-V.x0),syw=dy/(G.H-B0-T0)*(V.y1-V.y0);moved+=Math.abs(dx)+Math.abs(dy);V.x0-=sxw;V.x1-=sxw;V.y0+=syw;V.y1+=syw;P.set(e.pointerId,n);drawCurve()}
+    else if(P.size===2){P.set(e.pointerId,n);const d=dist(),[a,b]=[...P.values()];moved=99;if(pd0>0)zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pd0/d);pd0=d}
+  };
+  c.onpointerup=c.onpointercancel=e=>{
+    if(P.size===1&&moved<8){const p=pos(e);let h=null,m=18;PTS.forEach(t=>{const d=Math.hypot(t.px-p.x,t.py-p.y);if(d<m){m=d;h=t.id}});
+      S.sel=h;rSide();drawCurve()}
+    P.delete(e.pointerId);if(P.size===1)moved=99;
+  };
+  c.addEventListener("wheel",e=>{e.preventDefault();const p=pos(e);zoomAt(p.x,p.y,e.deltaY>0?1.15:1/1.15)},{passive:false});
+  $("zi").onclick=()=>zoomAt(G.W/2,G.H/2,1/1.4);$("zo").onclick=()=>zoomAt(G.W/2,G.H/2,1.4);$("zr").onclick=()=>{fitView();drawCurve()};
+  addEventListener("resize",()=>S.tab===3&&drawCurve());
+})();
+
+// ---------- Ландшафт, редактирование портфеля с кривой ----------
+const LM=matchMedia("(orientation: landscape) and (max-height: 520px)");
+const wOf=(K,id)=>{const l=K.L.find(l=>l.b.SECID===id);return l?l.w/K.tw*100:0};
+let CW_HOME=null;
+function updTog(){const n=$("cwrap").classList.contains("noside");$("ctog").textContent=n?"◧ Портфель":"◨ Скрыть"}
+function curveFull(on){
+  const W=$("cwrap");if(on){if(!CW_HOME){CW_HOME=document.createComment("cw");W.parentNode.insertBefore(CW_HOME,W)}document.body.appendChild(W)}else if(CW_HOME&&CW_HOME.parentNode)CW_HOME.parentNode.insertBefore(W,CW_HOME);
+  document.body.classList.toggle("cfull",on);updTog();
+  $("cwrap").classList.toggle("full",on);document.body.style.overflow=on?"hidden":"";$("cfull").textContent=on?"✕":"⤢";
+  try{if(on){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().then(()=>Promise.resolve(screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape")).catch(()=>{})).catch(()=>{})}
+  else{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();document.fullscreenElement&&document.exitFullscreen()}}catch(e){}
+  rSide();requestAnimationFrame(()=>{drawCurve();setTimeout(drawCurve,300)});
+}
+function setW(id,v){S.auto=false;$("auto").checked=false;setWeight(id,v);renderAll()}
+function toggleSide(){$("cwrap").classList.toggle("noside");updTog();requestAnimationFrame(()=>{drawCurve();setTimeout(drawCurve,200)})}
+$("ctog").onclick=toggleSide;
+function rSide(){
+  const K=calc(),b=S.sel&&S.db[S.sel],l=b&&K.L.find(l=>l.b.SECID===b.SECID),pc=v=>v==null?NA:f2(v)+"%";
+  let h=`<div class="onlyfull" style="justify-content:flex-end"><button id="cclose" aria-label="Скрыть панель">✕ Скрыть панель</button></div><div class="tile"><span>Портфель</span><b style="font-size:16px">${pc(K.ytm)} · ${K.dur==null?NA:f2(K.dur)+" г."}</b><span>${K.L.length} бумаг · кэш ${K.spent>0?f0(K.cash)+" ₽":NA}</span></div>`;
+  if(b){h+=`<div class="p"><div><b>${b.SHORTNAME}</b> <span class="mut">${b.cls}</span></div><div class="mut">YTM ${b.y!=null?f2(b.y)+"%":NA} · дюрация ${b.dur!=null?f2(b.dur)+" г.":NA} · цена ${b.price?f2(b.price)+"%":NA}</div>`;
+   if(l)h+=`<div class="row" style="justify-content:space-between"><b id="cwl">Доля ${f2(l.w/K.tw*100)}%</b><span class="mut">${l.live?f0(l.qty)+" шт. × "+f2(l.dirty)+" ₽ (с НКД)":NA}</span></div><input type="range" id="cws" min="5" max="${K.L.length>1?95:100}" value="${l.w}" aria-label="Доля бумаги"><div class="row"><button id="crm">Убрать</button><button id="cin">Характеристики</button></div>`;
+   else h+=`<div class="row"><button id="cad" class="on" ${b.price&&b.y?"":"disabled"}>＋ В портфель</button><button id="cin">Характеристики</button></div>`;
+   h+="</div>"}
+  else h+=`<p class="mut">Коснитесь точки на графике, чтобы изменить портфель. Кольцо — бумага в портфеле, ромб — портфель в целом.</p>`;
+  if(K.L.length)h+=`<div class="row"><button id="cnm">Нормировать 100%</button><button id="ceq">Равные доли</button></div>`;
+  $("cside").innerHTML=h;const on=(i,f)=>$(i)&&($(i).onclick=f);
+  on("crm",()=>{S.ids=S.ids.filter(i=>i!==b.SECID);normAll();S.auto=false;$("auto").checked=false;renderAll()});
+  on("cad",()=>{S.ids.push(b.SECID);setW(b.SECID,10);toast("Добавлено в портфель")});on("cin",()=>sheet(b.SECID));
+  on("cclose",toggleSide);on("cnm",()=>$("norm").click());on("ceq",()=>$("eq").click());
+  if($("cws")){$("cws").oninput=e=>{$("cwl").textContent="Доля "+e.target.value+"% (до нормировки)"};$("cws").onchange=e=>setW(b.SECID,+e.target.value)}
+}
+function mini(){const e=$("mini"),K=calc(),on=K.spent>0&&S.tab!==2&&!$("cwrap").classList.contains("full");e.style.display=on?"flex":"none";if(on)e.innerHTML=`<span>💼 ${K.L.length} бумаг · YTM ${f2(K.ytm)}% · дюр. ${f2(K.dur)} г.</span><span>${f0(K.nc/12)} ₽/мес ›</span>`}
+$("mini").onclick=()=>go(2);
+function cta(){
+  const e=$("cta");e.style.display=S.tab===1?"flex":"none";if(S.tab!==1)return;const K=calc();
+  e.innerHTML=`<span>${K.ytm==null?NA:"YTM "+f2(K.ytm)+"% · "+f0(K.nc/12)+" ₽/мес"}</span><b>К портфелю →</b>`;
+}
+$("cta").onclick=()=>go(2);
+$$(".cfb").forEach(b=>b.onclick=()=>curveFull(!$("cwrap").classList.contains("full")));
+LM.onchange=e=>{if(e.matches&&S.tab===3&&!$("cwrap").classList.contains("full"))curveFull(true)};
+(()=>{const s=$("sbody");let y0=null;s.addEventListener("touchstart",e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});s.addEventListener("touchend",e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>90)$("sheet").classList.remove("open");y0=null},{passive:true})})();
+
+// ---------- Конструктор и портфель ----------
+function rBuild(){
+  chips("pre",["100 тыс.","300 тыс.","1 млн","3 млн","5 млн"],()=>false,i=>{S.cap=[1e5,3e5,1e6,3e6,5e6][i];$("cap").value=S.cap;auto()});
+  $("divh").textContent=S.cap<1e5?"До 100 тыс. ₽: 2–3 выпуска, лоты ОФЗ ~1 000 ₽, учитывайте комиссии брокера.":S.cap<1e6?"Оптимально 4–6 выпусков с разными датами погашения.":"6–10 выпусков, доля одного выпуска не более 25–30%.";
+  chips("hor",HOR.map(h=>`${h[0]} (~${h[1]} г.)`),i=>i===S.hor,i=>{S.hor=i;auto(true)});
+  chips("risk",RISK.map(r=>r[1]),i=>RISK[i][0]===S.risk,i=>{S.risk=RISK[i][0];auto(true);toast("Состав пересчитан под профиль")});
+  const kr=+$("kr").value,inf=+$("inf").value;
+  $("advice").innerHTML=`<b>Профиль «${RISK.find(r=>r[0]===S.risk)[1]}»:</b> ${RP[S.risk].d}.<br>Стратегия: «${STR[S.st][0]}».`+(S.st===3?`<br>Срок ${new Date(tdate()).toLocaleDateString("ru-RU")}: берутся только выпуски, погашаемые до этой даты, в окне ${S.tdInfo?S.tdInfo.win:"—"} дн. (найдено ${S.tdInfo?S.tdInfo.found:0})${S.tdInfo&&S.tdInfo.late?" — внимание: до срока подходящих выпусков нет, взяты ближайшие ПОСЛЕ срока":""}. Лимит дюрации не применяется: при удержании до погашения цена не важна.`:`<br>Дюрация ≤ ${f2(durCap())} г.`)+(conflict()?`<br>⚠ ${conflict()}`:"")+(kr-inf>5?"<br>Реальная ставка высокая: длинная дюрация выигрывает при снижении ставки.":"<br>Реальная ставка умеренная: не перегружайтесь длинными выпусками.")+'<div style="margin-top:8px"><button id="quiz">Подобрать профиль по вопросам</button> <button id="hlp1">Справка: профили и стратегии</button> <button id="hlp2">Как отбираются бумаги</button> <button id="hlp3">Что попадает в приложение</button></div><span class="mut">Параметры конструктора пересобирают весь портфель. Не индивидуальная инвестиционная рекомендация.</span>'+(S.st<=1?'<br><span class="mut">Недельный поток: ОФЗ платят раз в 91/182 дня, поэтому для ровных выплат нужно больше выпусков с разными датами (до +6 к лимиту профиля); ежемесячные купоны дают некоторые корпоративные выпуски.</span>':'');$("quiz").onclick=quiz;$("hlp1").onclick=()=>openHelp("strat");$("hlp2").onclick=()=>openHelp("select");$("hlp3").onclick=()=>openHelp("initial");
+  $("strat").innerHTML=STR.map((s,i)=>`<button class="${i===S.st?"on":""}" data-i="${i}">${s[0]}<small>${s[1]}</small></button>`).join("");
+  $$("#strat button").forEach(b=>b.onclick=()=>{S.st=+b.dataset.i;S.auto=false;$("auto").checked=false;auto(true)});
+  chips("tax",Object.values(TAX).map(t=>t[0]),i=>Object.keys(TAX)[i]===S.tax,i=>{S.tax=Object.keys(TAX)[i];renderAll()});
+}
+const PAL=["#14b8a6","#3b82f6","#f59e0b","#8b5cf6","#f43f5e","#06b6d4","#84cc16","#ec4899","#f97316"];
+const MN=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+function rPort(){
+  const K=calc(),p=v=>v==null?NA:f2(v)+"%",sp=K.spent>0,fw=fitCheck(K);
+  const rn=RISK.find(r=>r[0]===S.risk)[1];$("fit").innerHTML=K.L.length?(fw.length?`<div class="note">⚠ Не соответствует профилю «${rn}»:<br>${fw.join("<br>")}</div>`:`<div class="note" style="border-color:var(--ok)">✓ Портфель соответствует профилю «${rn}»</div>`)+(fw.info?`<div class="note mut">${fw.info}</div>`:""):"";
+  const krVal=+$("kr").value,diffKr=K.ytmNet!=null?K.ytmNet-krVal:null;
+  const diffHtml=diffKr==null?NA:`<span class="${diffKr>=0?"pos":"neg"}" style="background:none;-webkit-text-fill-color:currentColor">${diffKr>=0?"+":""}${f2(diffKr)} п.п.</span>`;
+  $("kpi").innerHTML=[["YTM валовая",p(K.ytm)],["YTM чистая (прибл.)",p(K.ytmNet)],["Чистая YTM − ключевая",diffHtml],["Купон в год (чистый)",sp?f0(K.nc)+" ₽":NA],["В месяц",sp?f0(K.nc/12)+" ₽":NA],["Дюрация",K.dur==null?NA:f2(K.dur)+" г."],["Выплат в год",sp?f0(K.fr):NA],["Остаток кэша",sp?f0(K.cash)+" ₽":NA],["НКД в покупке",sp?f0(K.nkd)+" ₽":NA],["Налоговая экономия",sp?f0(K.gc*(.13-TAX[S.tax][1]))+" ₽/г":NA]].map(([a,b])=>`<div class="tile"><b style="font-size:16px">${b}</b><span>${a}</span></div>`).join("");
+  if($("kpiverd"))$("kpiverd").textContent=diffKr==null?"Добавьте бумаги с живой ценой, чтобы сравнить чистую YTM с ключевой ставкой.":(diffKr>=0?`Портфель опережает ключевую ставку (${f2(krVal)}%) на ${f2(diffKr)} п.п. после налога — выглядит сильнее ориентира по депозиту.`:`Портфель уступает ключевой ставке (${f2(krVal)}%) на ${f2(Math.abs(diffKr))} п.п. после налога — оцените депозит или налоговую льготу (ИИС-3 / ЛДВ).`);
+  $("save").textContent=sp?`Экономия к ставке 13%: ${f0(K.gc*(.13-TAX[S.tax][1]))} ₽ в год (по купонам).`:"Экономия: "+NA;
+  $("list").innerHTML=K.L.length?K.L.map(l=>{const b=l.b;return`<div class="p"><div class="row" style="justify-content:space-between"><span><b>${b.SHORTNAME}</b> <span class="mut">${b.cls}</span> ${l.live?'<span class="badge">MOEX</span>':NOB} ${riskBadge(b)}</span><span><button data-info="${b.SECID}" aria-label="Характеристики">ⓘ</button> <button data-del="${b.SECID}" aria-label="Удалить">✕</button></span></div>
+  <div class="mut">${l.live?`Цена ${f2(b.price)}% (${f2(b.price/100*l.face)} ₽) · НКД ${f2(b.ACCRUEDINT||0)} ₽ · с НКД ${f2(l.dirty)} ₽ · YTM ${f2(b.y)}% · погашение ${b.MATDATE||NA}`:NA}</div>
+  <div class="row" style="justify-content:space-between"><span>${l.live?`<b>${f0(l.qty)} шт.</b> × ${f2(l.dirty)} ₽ (цена + НКД) = <b>${f0(l.sum)} ₽</b>`:"—"}</span><b>${f2(l.w/K.tw*100)}%</b></div>${l.live&&K.spent?`<div class="mut">Фактическая доля ${f2(l.sum/K.spent*100)}% · НКД в покупке ${f2(l.qty*(b.ACCRUEDINT||0))} ₽</div>`:""}<input type="range" min="5" max="${K.L.length>1?95:100}" value="${l.w}" data-w="${b.SECID}" aria-label="Вес ${b.SHORTNAME}"></div>`}).join(""):`<p class="mut">${NA}: нет бумаг с живой ценой MOEX.</p>`;
+  $$("[data-del]").forEach(b=>b.onclick=()=>{S.ids=S.ids.filter(i=>i!==b.dataset.del);normAll();renderAll()});$$("[data-info]").forEach(b=>b.onclick=()=>sheet(b.dataset.info));
+  $$("[data-w]").forEach(r=>{r.oninput=()=>{r.previousElementSibling.querySelector("b:last-child").textContent=r.value+"% (до нормировки)"};r.onchange=()=>{S.auto=false;$("auto").checked=false;setWeight(r.dataset.w,+r.value);renderAll()}});
+  const wm=Math.max(...K.wk,1),av=K.wk.reduce((a,b)=>a+b,0)/52,sd=Math.sqrt(K.wk.reduce((a,x)=>a+(x-av)**2,0)/52),z=K.wk.filter(x=>x<=0).length;
+  $("cal").innerHTML=sp?`<div class="wk">${K.wk.map((v,i)=>`<i style="height:${Math.max(v/wm*100,1)}%" title="неделя ${i+1}: ${f0(v)} ₽"></i>`).join("")}</div><p class="mut">52 недели вперёд. В среднем ${f0(av)} ₽/нед · мин ${f0(Math.min(...K.wk))} · макс ${f0(wm)} · неравномерность ${f2(av?sd/av*100:0,0)}% · недель без выплат: ${z}</p>`:NA;
+  $("stress").innerHTML=K.dur==null?NA:`<table><tr><th>Ключевая</th><th>Новая</th><th>Стоимость</th></tr>`+[-4,-2,-1,1,2,4].map(d=>{const ch=-K.dur/(1+K.ytm/100)*d;return`<tr><td>${d>0?"+":""}${d} п.п.</td><td>${f2(+$("kr").value+d)}%</td><td class="${ch<0?"neg":"pos"}">${f0(K.spent*(1+ch/100))} ₽ (${ch>0?"+":""}${f2(ch)}%)</td></tr>`}).join("")+"</table>";
+  const c=$("cv"),x=c.getContext("2d"),cs=getComputedStyle(document.documentElement),a=K.L.filter(l=>l.sum>0),t=a.reduce((s,l)=>s+l.sum,0);x.clearRect(0,0,300,300);
+  if(!t){x.fillStyle=cs.getPropertyValue("--mut");x.font="16px system-ui";x.textAlign="center";x.fillText(NA,150,150);$("leg").innerHTML="";return}
+  let s=-Math.PI/2;a.forEach((l,i)=>{const e=s+l.sum/t*2*Math.PI;x.beginPath();x.arc(150,150,140,s,e);x.arc(150,150,85,e,s,true);x.closePath();x.fillStyle=PAL[i%9];x.fill();s=e});
+  $("leg").innerHTML=a.map((l,i)=>`<div><span style="color:${PAL[i%9]}">■</span> ${l.b.SHORTNAME} — ${f2(l.sum/t*100)}%</div>`).join("");
+}
+const KEY="ofz-pro-v1";
+function syncProxyInputs(){const v=S.proxyUrl||"";if($("pxin")&&$("pxin").value!==v)$("pxin").value=v;if($("gw")&&$("gw").value!==v)$("gw").value=v}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cap:S.cap,hor:S.hor,risk:S.risk,st:S.st,tax:S.tax,auto:S.auto,ids:S.ids,w:S.w,fav:S.fav,rat:S.rat,kr:$("kr").value,inf:$("inf").value,gw:S.proxyUrl||"",proxyUrl:S.proxyUrl||"",proxyEnabled:!!S.proxyEnabled}))}catch(e){}}
+function restore(){try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(!j)return;Object.assign(S,{cap:j.cap||1e6,hor:j.hor,risk:j.risk,st:j.st,tax:j.tax,auto:j.auto!==false,ids:j.ids||[],w:j.w||{},fav:j.fav||[],rat:j.rat||{}});
+  if(!HOR[S.hor])S.hor=2;if(!RP[S.risk])S.risk="B";if(!TAX[S.tax])S.tax="13";if(!STR[S.st])S.st=0;$("kr").value=j.kr||14;$("inf").value=j.inf||5.6;S.proxyUrl=(j.proxyUrl!=null?j.proxyUrl:(j.gw||"")).trim();S.proxyEnabled=!!j.proxyEnabled&&!!S.proxyUrl;syncProxyInputs();$("cap").value=S.cap;$("auto").checked=S.auto}catch(e){}}
+function renderAll(){save();rOver();rBonds();rBuild();rPort();rSide();cta();mini();if(S.tab===3)drawCurve()}
+
+// ---------- Справка ----------
+const H=(t,x)=>`<div class="hi"><b>${t}</b><div>${x}</div></div>`,Pg=x=>`<div class="hi">${x}</div>`;
+const hsec=(id,t,b,o)=>`<details class="hsec" id="h-${id}" ${o?"open":""}><summary>${t}</summary><div class="hin">${b}</div></details>`;
+const SH=[
+["Подходит тем, кто хочет получать «зарплату» от портфеля.","Приложение подбирает бумаги с разными датами купонов и затем доли, чтобы выплаты шли почти каждую неделю. Состав классов (ОФЗ, регионы, корпораты) определяется профилем.","ОФЗ платят раз в 91 или 182 дня, поэтому полностью ровный поток возможен только при большом числе выпусков (лимит профиля +6). Корпоративные выпуски с ежемесячным купоном выравнивают поток лучше, но несут кредитный риск."],
+["Для тех, кому нужен недельный поток при минимальном кредитном риске.","Только ОФЗ (ПД, ПК, ИН) с разнесёнными датами купонов, доли подгоняются под ровный календарь выплат.","Выплат на неделе может не быть: ОФЗ не платят каждую неделю. Смотрите блок «Выплаты по неделям» на вкладке «Портфель»."],
+["Для ставки на смягчение политики ЦБ.","Берутся самые длинные ОФЗ-ПД, доступные профилю. При снижении ставок цена таких бумаг растёт сильнее всего.","Если ставка вырастет, цена упадёт: изменение цены ≈ −модиф. дюрация × изменение доходности. Нужен горизонт не меньше срока бумаг и готовность к просадкам. Консервативному профилю не подходит."],
+["Для цели с конкретной датой: покупка квартиры, учёба, платёж.","Дата = сегодня + выбранный горизонт. Берутся только выпуски, которые гасятся не позже этой даты, в окне перед ней (≈8% горизонта, минимум 60 дней, расширяется до половины горизонта, пока не наберётся нужное число бумаг). Номинал возвращается к сроку, цена по пути не важна, если не продавать.","Если подходящих выпусков мало (особенно на редкие даты), приложение берёт то, что есть, и предупреждает. Если до срока нет ни одного выпуска, берутся ближайшие после срока — это отмечено красным. Лимит дюрации здесь не применяется."],
+["Для плавного реинвестирования и снижения процентного риска.","По выпуску на каждый год погашения 1–7 лет (без повторов) плюс региональные и корпоративные по лимитам профиля. Каждый год часть денег возвращается и перекладывается по текущим ставкам.","Профиль ограничивает дюрацию: у консерваторов дальние ступени недоступны, и ступеней будет меньше."],
+["Для сочетания защиты и потенциала.","50% в короткие выпуски (~1 год) и 50% в самые длинные ОФЗ-ПД. Короткая часть даёт ликвидность и защиту, длинная — рост при снижении ставки.","Длинная часть может сильно просесть при росте ставок. Для консервативного профиля длинная часть ограничивается его лимитом дюрации."],
+["Для защиты от роста инфляции и ставки.","50% ОФЗ-ИН (номинал индексируется на инфляцию) и 50% ОФЗ-ПК (купон переменный, привязан к RUONIA). Цена флоатеров мало реагирует на ставку.","У ОФЗ-ИН невысокий купон и пониженная ликвидность; доходность ОФЗ-ПК падает вместе со ставкой. Бумаг этих типов может быть мало."],
+["Для повышенной доходности ценой кредитного риска.","Регионы и корпораты в максимально разрешённой профилем доле (для сбалансированного — до 15% и 25%), один выпуск на эмитента; остальное — ОФЗ.","Кредитный риск эмитента: проверяйте риск, рейтинг (вручную) и отчётность. Консервативному профилю корпораты недоступны."],
+["Для спокойного ядра портфеля.","Только ОФЗ-ПД средней и длинной дюрации около целевой для горизонта, 5–6 выпусков.","Цена зависит от ставки; при досрочной продаже возможен убыток. Купоны — основной источник дохода."]];
+function helpHtml(){
+  const pr=Object.entries(RP).map(([k,r])=>H(RISK.find(a=>a[0]===k)[1],`ОФЗ не менее ${r.lim[0]}%, региональные до ${r.lim[1]}%, корпоративные до ${r.lim[2]}%; ${r.nMin}–${r.nMax} бумаг; доля одной бумаги ≤ ${r.maxW}%; дюрация до ${r.dur} лет (для коротких горизонтов лимит ещё ниже: ≈1,5 горизонта). `+(k==="C"?"Ликвидные выпуски, без корпоративных и региональных. Подходит, если просадка недопустима.":k==="B"?"Корпоративные 1-го эшелона; если рейтинг задан вручную — не ниже AA-. Баланс дохода и риска.":"Рейтинг (если задан) не ниже A-. Готовность к просадкам и кредитному риску ради доходности."))).join("");
+  const st=STR.map((a,i)=>H(`${i+1}. ${a[0]}`,`<small>${a[1]}</small><br><b style="display:inline">Кому:</b> ${SH[i][0]}<br><b style="display:inline">Как работает:</b> ${SH[i][1]}<br><b style="display:inline">Риски и нюансы:</b> ${SH[i][2]}`)).join("");
+  const T=[["YTM (доходность к погашению)","Годовая доходность, если купить бумагу по текущей цене (с НКД), держать до погашения и реинвестировать купоны по той же ставке. Главный показатель для сравнения бумаг."],
+["Валовая и чистая YTM","Валовая — до налога, чистая — после. В приложении чистая YTM приближённо равна валовой, умноженной на (1 − ставка налога)."],
+["Купон и ставка купона","Регулярная выплата по облигации. Ставка купона — годовой процент от номинала, купон в рублях — разовая выплата."],
+["Номинал","Сумма, которую эмитент вернёт при погашении (обычно 1 000 ₽). Цена в стакане указывается в процентах от номинала."],
+["Цена, % от номинала","Например, 95% означает 950 ₽ за бумагу номиналом 1 000 ₽ (без НКД). Ниже 100% — дисконт, выше — премия."],
+["НКД (накопленный купонный доход)","Часть ближайшего купона, накопленная с даты последней выплаты. Покупатель платит её продавцу сверх цены и получает обратно с ближайшим купоном. Поэтому реальная покупка стоит «цена + НКД»."],
+["«Грязная» цена","Цена бумаги + НКД. Именно столько вы платите за одну штуку; количество лотов в приложении считается от неё."],
+["Текущая доходность","Годовой купон, делённый на цену покупки. Не учитывает разницу между ценой и номиналом, поэтому отличается от YTM."],
+["Дюрация (Маколея)","Средневзвешенный срок возврата вложений с учётом купонов, в годах. Чем больше дюрация, тем сильнее цена реагирует на изменение ставок."],
+["Модифицированная дюрация","Примерная чувствительность цены: при росте доходности на 1 п.п. цена падает примерно на значение модиф. дюрации в процентах (при снижении — растёт)."],
+["Ключевая ставка","Главная ставка Банка России. От неё зависят ставки по депозитам и доходности облигаций. В приложении задаётся вручную в блоке «Макро и рынок»."],
+["Реальная ставка / реальная доходность","Ставка минус инфляция. Показывает, насколько вы действительно богатеете. YTM − инфляция — реальная доходность бумаги."],
+["Кривая доходности","График: по горизонтали дюрация, по вертикали YTM. Показывает, сколько рынок платит за срок. Инверсия (короткие дороже длинных) — рынок ждёт снижения ставок."],
+["Спред к ОФЗ (кредитный спред)","Разница YTM бумаги и YTM ОФЗ той же дюрации. Это плата за кредитный риск эмитента: чем больше, тем больше риск видит рынок."],
+["ОФЗ-ПД","Облигации федерального займа с постоянным купоном. Надёжный эмитент (Минфин РФ), но цена зависит от ставок."],
+["ОФЗ-ПК (флоатер)","Купон переменный, привязан к RUONIA (ставке денежного рынка). Цена почти не меняется при смене ставки, защищает от её роста."],
+["ОФЗ-ИН (линкер)","Номинал индексируется на инфляцию. Защищает реальную доходность, купон невысокий."],
+["RUONIA","Индекс ставок однодневных рублёвых межбанковских кредитов, ориентир для плавающих купонов."],
+["Региональные (субфедеральные) облигации","Долг субъектов РФ и городов. Риск зависит от бюджета региона. В приложении определяются по названию выпуска, это эвристика."],
+["Корпоративные облигации","Долг компаний. Доходность выше ОФЗ, но есть риск неисполнения обязательств."],
+["Уровень листинга","Категория бумаги на бирже (1-й — высший, требования к раскрытию и эмитенту строже). Приложение берёт корпоративные 1-го уровня."],
+["Ликвидность и оборот","Насколько быстро можно продать без скидки. Низкий оборот за день — риск застрять в бумаге."],
+["Кредитный рейтинг","Оценка агентством (АКРА, «Эксперт РА» и др.) способности эмитента платить. В данных биржи его нет, поэтому в приложении он задаётся вручную."],
+["Дефолт и технический дефолт","Неисполнение обязательств. Технический — кратковременная просрочка, часто из-за ошибки или нехватки ликвидности, но это тревожный сигнал."],
+["Оферта","Право или обязанность выкупа бумаги эмитентом в определённую дату, до погашения. Приложение оферты отдельно не моделирует."],
+["Амортизация","Частичное погашение номинала в течение жизни бумаги. Приложение её отдельно не моделирует (YTM с биржи учитывает)."],
+["Погашение","Дата, когда эмитент возвращает номинал. После неё бумага исчезает из портфеля, деньги остаются на счёте."],
+["Реинвестирование","Повторное вложение купонов. Без него итоговая доходность ниже YTM."],
+["Лестница","Погашения разнесены по годам, чтобы регулярно получать деньги и перекладывать их по текущим ставкам."],
+["Штанга","Сочетание очень коротких и очень длинных бумаг без середины."],
+["Диверсификация","Распределение денег по разным эмитентам, срокам и типам, чтобы проблема одной бумаги не ударила по всему портфелю."],
+["НДФЛ 13% / 15%","Налог на купоны и прирост цены. Ставка зависит от годового дохода и законодательства: выберите режим и уточните у налогового консультанта."],
+["ИИС-3 (0%)","Режим индивидуального инвестиционного счёта с освобождением от налога на купоны и курсовой прирост. Условия уточняйте у брокера."],
+["ЛДВ 3+ года","Льгота долгосрочного владения: 0% на прирост стоимости тела, купоны облагаются 13%. Условия уточняйте у брокера."],
+["Неравномерность недельного потока","Отклонение недельных выплат от среднего, в процентах (σ / среднее). Чем меньше, тем ровнее поток."],
+["Остаток кэша","Деньги, которые не хватило на целую бумагу после округления вниз (приложение докупает бумаги, пока хватает средств)."]];
+
+
+  const ini=[["Где ищутся бумаги","Приложение запрашивает у Московской биржи (ISS) две доски основного режима торгов: TQOB — ОФЗ и TQCB — корпоративные и региональные облигации. Бумаги других досок и режимов не загружаются."],
+["ОФЗ","Берутся все выпуски, код которых начинается с «SU» (ОФЗ-ПД, ОФЗ-ПК, ОФЗ-ИН), независимо от доходности: это государственный долг РФ."],
+["Корпоративные","Код не «SU», купон больше нуля, 1-й уровень листинга (высший по требованиям биржи к эмитенту и раскрытию) и YTM в диапазоне 12–22%. Нижняя граница отсекает бумаги без премии за риск, верхняя — высокодоходные облигации (ВДО) с признаками повышенного риска."],
+["Региональные","Определяются по названию выпуска (Москва, области, республики, края, округа и т. п.). Условия мягче: листинг 1–2-го уровня, купон больше нуля, YTM от 8% — у регионов доходности ниже, чем у корпоративных. Определение по названию — эвристика, возможны ошибки."],
+["Что отсеивается","Всё остальное: ВДО (YTM выше 22%), корпоративные ниже 1-го уровня листинга, бескупонные бумаги, бумаги с доходностью ниже порогов и без значения YTM в данных биржи. Их число показано в блоке «Отсеяно» на вкладке «Обзор»."],
+["Рабочая база","Из отобранных для расчётов пригодны бумаги, у которых есть цена, YTM, дюрация и дата погашения. Цена — последняя сделка, иначе средневзвешенная, иначе цена закрытия предыдущего дня. Остальные видны в каталоге с пометкой «Информации нет», но в портфель не попадают."],
+["Счётчики на «Обзоре»","Просканировано — все бумаги на двух досках; Отсеяно — не прошли критерии; В базе — прошли отбор; С живой ценой — пригодны для расчёта."],
+["Что отбор не проверяет","Рейтинги, отчётность, оферты, новости эмитента. Отбор формальный, по данным биржи: он убирает заведомо слабые и нетиповые бумаги, но не заменяет анализ эмитента. Пороги заданы в приложении и не настраиваются. Следующий шаг — фильтр вашего профиля (раздел «Как отбираются бумаги»)."]].map(a=>H(a[0],a[1])).join("");
+  const sel=[["Этап 1. Что вообще попадает в базу","Приложение загружает с Мосбиржи доски ОФЗ (TQOB) и корпоративных бумаг (TQCB) и оставляет: <b>все ОФЗ</b> (код на «SU…»: ПД, ПК, ИН); <b>корпоративные</b> — купон больше нуля, 1-й уровень листинга, YTM 12–22%; <b>региональные</b> (определяются по названию выпуска) — 1–2-й уровень листинга, купон больше нуля, YTM от 8%. Остальное отсеивается и учитывается в счётчике «Отсеяно»."],
+["Этап 2. Пригодность к портфелю","В расчёт берутся только бумаги, у которых есть цена, YTM, дюрация и дата погашения. Цена — последняя сделка, иначе средневзвешенная, иначе цена закрытия предыдущего дня. Без этих данных бумага помечается «Информации нет» и в портфель не попадает."],
+["Этап 3. Фильтр вашего риск-профиля","Из пригодных остаются бумаги, которые разрешены профилем: <b>дюрация</b> не выше лимита профиля и горизонта (кроме «Погашения к сроку»); <b>класс</b> — региональные и корпоративные исключаются, если лимит профиля 0%; <b>рейтинг</b> — если вы задали его вручную, он не ниже минимума профиля (сбалансированный — AA-, агрессивный — A-); для <b>консервативного</b> — ещё ликвидность: оборот за день не меньше половины медианного. В «Бумагах» фильтр «✓ Профиль» показывает именно этот набор."],
+["Этап 4. Выбор по стратегии","Из допустимого набора стратегия берёт бумаги так: «Еженедельная зарплата» — жадно добавляет бумагу, которая сильнее всего выравнивает недельные выплаты (по одному выпуску на эмитента); «Поток из ОФЗ» — то же, только ОФЗ; «Ставка на снижение» — 5 самых длинных ОФЗ-ПД; «Погашение к сроку» — выпуски, гасящиеся не позже целевой даты, в окне перед ней, с лучшей доходностью и разными датами погашения; «Лестница» — для каждого года 1–7 ближайшая по сроку ещё не взятая ОФЗ; «Штанга» — 2 выпуска около 1 года и 2 самых длинных ОФЗ-ПД; «Защита от инфляции» — ОФЗ-ИН и ОФЗ-ПК; «Корпоративный буст» — до 6 региональных и корпоративных с максимальной YTM (один на эмитента) и 3 ОФЗ с максимальной YTM; «Суверенный бастион» — 6 ОФЗ-ПД, ближайших по сроку к целевой дюрации (не короче 2,5 лет)."],
+["Этап 5. Диверсификация","Для смешанных стратегий недостающие классы (регионы, корпораты) добираются по лучшей YTM, по одному выпуску на эмитента. Если бумаг меньше минимума профиля, добавляются самые доходные из допустимых, с предпочтением других лет погашения (совпадение года штрафуется). Если больше максимума, лишние ОФЗ убираются с конца списка."],
+["Этап 6. Доли","Сначала распределяются доли классов по профилю: консервативный 100/0/0 (ОФЗ / регионы / корпоративные), сбалансированный 70/10/20, агрессивный 40/20/40; для ОФЗ-стратегий — 100% ОФЗ, для «Корпоративного буста» — максимум допустимого профилем. Внутри класса: консервативный — больше в короткие бумаги, агрессивный — больше в более доходные, сбалансированный — поровну. Затем применяется лимит на одну бумагу. «Штанга» и «Защита от инфляции» делят 50/50. Для «Еженедельных» стратегий доли подбираются под ровные выплаты."],
+["Что не учитывается при отборе","Кредитные рейтинги (кроме заданных вручную), отчётность и новости эмитента, оферты и амортизация, комиссии брокера. YTM — главный критерий внутри допустимого набора, но не единственный: учитываются дюрация, класс, срок и лимиты профиля."],
+["Почему нужной бумаги нет в портфеле","Она не прошла этап 1 (например, YTM вне диапазона или 3-й уровень листинга), у неё нет цены или данных, профиль её запрещает (дюрация, класс, рейтинг), либо стратегия её не выбрала. Любую допустимую бумагу можно добавить вручную из карточки или с кривой; соответствие профилю проверяется отдельно."]].map(a=>H(a[0],a[1])).join("");
+  const tm=T.map(a=>H(a[0],a[1])).join("");
+  const risks=[["Процентный риск","При росте ставок цена бумаги падает. Чем длиннее бумага, тем сильнее. Нивелируется удержанием до погашения."],["Кредитный риск","Эмитент не заплатит купон или номинал. У ОФЗ — суверенный риск РФ, у корпоративных и региональных выше."],["Риск ликвидности","Трудно быстро продать без скидки (низкий оборот, малый выпуск)."],["Инфляционный риск","Инфляция съедает реальную доходность. Защита — ОФЗ-ИН и флоатеры."],["Риск реинвестирования","Купоны придётся вкладывать под более низкие ставки."],["Налоговый и регуляторный риск","Правила налогообложения и льгот могут измениться."]].map(a=>H(a[0],a[1])).join("")+Pg("<b>Значок «риск» в приложении:</b> низкий / умеренный / повышенный / высокий. Он считается из живых данных MOEX: процентный риск по дюрации, для корпоративных и региональных ещё спред к кривой ОФЗ, дисконт цены, уровень листинга, размер выпуска, оборот, срок и рейтинг (если вы его задали). Это ориентир, а не прогноз: он не заменяет чтение отчётности эмитента.");
+  const tips=["Начните с цели и срока, а не с доходности: сначала горизонт, потом бумаги.","Не вкладывайте в длинные бумаги деньги, которые могут понадобиться раньше срока: досрочная продажа при росте ставок — убыток.","Держите резерв наличными (обычно 3–6 месяцев расходов) вне облигационного портфеля.","Сравнивайте YTM с ключевой ставкой и инфляцией. Реальная доходность важнее номинальной.","Не гонитесь за самой высокой YTM: большой спред к ОФЗ — это плата за риск. Проверьте значок риска и причины.","Один эмитент — один выпуск, доля одной бумаги в пределах лимита профиля (обычно 20–35%).","У корпоративного эмитента проверяйте отчётность, долговую нагрузку, рейтинг и новости. Задайте рейтинг в карточке бумаги — он повлияет на подбор.","Обращайте внимание на ликвидность: оборот за день и размер выпуска.","Для цели «деньги к дате» используйте «Погашение к сроку» и держите бумаги до погашения.","Для регулярного дохода используйте «Еженедельную зарплату» и смотрите календарь выплат; помните, что даты купонов могут сдвигаться на выходные.","Реинвестируйте купоны: так доходность ближе к YTM.","Пересматривайте портфель раз в 3–6 месяцев и после изменения ключевой ставки.","Учитывайте комиссию брокера, налоги и спред покупки/продажи: приложение их не вычитает из количества бумаг.","Остаток кэша после округления — нормально; докупить недостающее можно, изменив капитал.","Дисконт к номиналу — не всегда выгода: часто это признак повышенного риска.","Налоговые режимы и льготы проверяйте у брокера и в законе: приложение даёт только оценку."].map(t=>Pg("• "+t)).join("");
+  const faq=[["Пишет «нет связи» и нет бумаг","Ни один канал не ответил (блокировка, офлайн, ограничение по региону). Откройте файл в обычном браузере, нажмите ↻, а если не помогает — загрузите данные вручную: Обзор → «Источник данных» → откройте ссылки на MOEX, скопируйте текст и вставьте."],["Что значит «ИНФОРМАЦИИ НЕТ»","Данных нет в ответе биржи. Приложение ничего не придумывает и не подставляет старые цены."],["Портфель пустой или мало бумаг","Профиль и горизонт отсекают бумаги по дюрации, классу и рейтингу. Смените профиль, горизонт или стратегию; для «Погашения к сроку» может просто не быть выпусков на нужную дату."],["Почему «Погашение к сроку» нашло 1–2 выпуска","На выбранную дату мало выпусков. Окно расширяется, но не позже срока. Это честный результат; можно сдвинуть горизонт."],["Почему остался кэш","Сумма на бумагу не делится на цену с НКД без остатка. Приложение докупает бумаги, пока хватает денег."],["Предупреждение «не соответствует профилю»","Вы изменили доли или добавили бумагу вручную и нарушили лимиты. Измените параметры конструктора — портфель пересоберётся, либо поправьте доли."],["Что пересобирает портфель","Любое изменение капитала, горизонта, профиля или стратегии. Обновление котировок раз в 5 минут состав не меняет, налог меняет только расчёты."],["Как добавить бумагу","Вкладка «Бумаги» → карточка → «Добавить в портфель», либо касание точки на кривой."],["Как сохранить результат","Вкладка «Портфель»: «Экспорт в Excel» или «Поделиться». Настройки автоматически сохраняются в браузере."],["Настройки сбросились","Возможен приватный режим браузера или очистка данных сайта: тогда сохранение невозможно."],["Рейтинг не показывается","В данных биржи рейтингов нет. Задайте его вручную в карточке корпоративной бумаги."]].map(a=>H(a[0],a[1])).join("");
+  const data=[["Источник","Публичный интерфейс Московской биржи (ISS): доски TQOB (ОФЗ) и TQCB (корпоративные и региональные). Данные обновляются каждые 5 минут и по кнопке ↻. Время показывается по Москве."],["Как отбираются бумаги","Все ОФЗ; корпоративные 1-го уровня листинга с YTM 12–22% и ненулевым купоном; региональные — уровня 1–2 с YTM от 8%."],["Что приложение не хранит","Котировки не кэшируются. В браузере сохраняются только ваши настройки, состав портфеля, избранное и рейтинги, заданные вручную."],["Ограничения расчётов","Оферты, амортизация, досрочные погашения и изменение плавающих купонов моделируются не полностью. Налог на YTM приблизителен. Стресс-тест линейный (по дюрации, без выпуклости). Календарь выплат строится от ближайшей даты купона и периода, фактические даты могут сдвигаться. Комиссии не учитываются."],["Описание эмитента","Для корпоративных бумаг подгружается из Википедии автопоиском по названию выпуска — проверьте, что найден ваш эмитент."]].map(a=>H(a[0],a[1])).join("");
+  const how=[["1. Проверьте данные","Вкладка «Обзор»: должна быть метка MOEX и время обновления. Задайте ключевую ставку и инфляцию."],["2. Соберите портфель","Вкладка «Конструктор»: капитал, срок, профиль (или пройдите опрос) и стратегия. Портфель собирается сам при любом изменении."],["3. Проверьте результат","Вкладка «Портфель»: доходность, дюрация, соответствие профилю, количество бумаг с учётом НКД, календарь выплат, стресс-тест."],["4. Донастройте","Двигайте ползунки долей (остальные подстроятся до 100%) или нажмите «Ровно по неделям» для ровных выплат."],["5. Изучите бумаги","Вкладки «Кривая» и «Бумаги»: полные характеристики, риск, избранное. Кривую можно открыть на весь экран и скрыть панель портфеля."],["6. Сохраните","Экспорт в Excel, «Поделиться» или обратная связь."]].map(a=>H(a[0],a[1])).join("");
+  const tabs=[["Обзор","Макропараметры, статистика загрузки, заключение аналитика, справка, источник данных и ручная загрузка."],["Конструктор","Капитал, срок, профиль, стратегия, налоги."],["Портфель","Показатели, состав, структура, выплаты по неделям, стресс-тест, экспорт."],["Кривая","Кривая доходности (YTM к дюрации): масштаб щипком и колесом, сдвиг перетаскиванием, портфель на графике, правка состава прямо с кривой, ландшафтный режим."],["Бумаги","Каталог бумаг с поиском, фильтрами (в т.ч. «✓ Профиль» и «★»), сортировкой и карточкой характеристик."]].map(a=>H(a[0],a[1])).join("");
+  const curve=Pg("По горизонтали — дюрация (годы), по вертикали — YTM. Линия — тренд ОФЗ-ПД. Пунктиры — ключевая ставка и инфляция. Кольцо на точке — бумага в портфеле, ромб — портфель целиком.")+Pg("<b>Как читать:</b> бумага выше тренда даёт больше доходности за тот же срок, но может нести больший риск. Если длинные ОФЗ дают меньше коротких (инверсия), рынок ждёт снижения ставок.")+Pg("<b>Жесты:</b> щипок или колесо — масштаб, перетаскивание — сдвиг, касание точки — выбор. Кнопка ⤢ — во весь экран (в ландшафте включается сама). В этом режиме правую панель портфеля можно скрыть кнопкой «◨ Скрыть» и вернуть кнопкой «◧ Портфель».");
+  return hsec("start","Быстрый старт",how,true)+hsec("tabs","Вкладки",tabs)+hsec("profiles","Профили риска",pr+Pg("Профиль определяет допустимые классы бумаг, их доли, число выпусков, дюрацию и (если задан) рейтинг. Подобрать профиль можно опросом в «Конструкторе»."))+hsec("initial","Первоначальный отбор: что попадает в приложение",ini)+hsec("select","Как отбираются бумаги в портфель",sel)+hsec("strat","Стратегии",st)+hsec("terms","Расшифровки терминов",tm)+hsec("curve","Кривая доходности",curve)+hsec("risks","Риски",risks)+hsec("tips","Советы консультанта",tips)+hsec("data","Данные и ограничения",data)+hsec("faq","Частые вопросы",faq)+hsec("legal","Важно",Pg("Приложение носит информационный характер и не является индивидуальной инвестиционной рекомендацией. Инвестиции в облигации связаны с риском потери части вложений. Прошлая доходность не гарантирует будущую. Проверяйте данные у брокера и эмитента."));
+}
+function openHelp(id){const h=$("help");if(!h.dataset.b){$("hbody").innerHTML=helpHtml();h.dataset.b="1"}h.classList.add("open");document.body.style.overflow="hidden";if(id){const d=$("h-"+id);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:"start"}),60)}}}
+function closeHelp(){$("help").classList.remove("open");document.body.style.overflow=""}
+$("hb").onclick=()=>openHelp();$("hx").onclick=closeHelp;
+addEventListener("keydown",e=>{if(e.key==="Escape")closeHelp()});
+$("hq").oninput=()=>{const q=$("hq").value.trim().toLowerCase();$$("#hbody .hsec").forEach(sec=>{let n=0;sec.querySelectorAll(".hi").forEach(i=>{const m=!q||i.textContent.toLowerCase().includes(q);i.style.display=m?"":"none";if(m)n++});sec.style.display=n?"":"none";if(q&&n)sec.open=true})};
+// ---------- Диагностика соединения и шлюз ----------
+const GW_CODE=`export default {
+  async fetch(req) {
+    const u = new URL(req.url);
+    const r = await fetch("https://iss.moex.com/iss" + u.pathname + u.search, { headers: { "User-Agent": "Mozilla/5.0" } });
+    return new Response(r.body, { status: r.status, headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } });
+  }
+};`;
+$("gwcode").textContent=GW_CODE;
+$("gwcopy").onclick=()=>{navigator.clipboard?navigator.clipboard.writeText(GW_CODE).then(()=>toast("Код скопирован")):toast("Скопируйте код вручную")};
+$("pxin").oninput=()=>{S.proxyUrl=$("pxin").value.trim();if($("gw"))$("gw").value=$("pxin").value};
+$("gw").oninput=()=>{S.proxyUrl=$("gw").value.trim();if($("pxin"))$("pxin").value=$("gw").value};
+$("gw").onchange=()=>{S.proxyUrl=$("gw").value.trim();syncProxyInputs();save();toast("Адрес прокси сохранён")};
+$("pxon").onclick=()=>{
+  const v=($("pxin").value||"").trim();
+  if(!v){toast("Введите адрес прокси");$("pxin").focus();return}
+  S.proxyUrl=v;S.proxyEnabled=true;syncProxyInputs();save();toast("Прокси подключён");sync();
+};
+$("pxoff").onclick=()=>{
+  S.proxyEnabled=false;save();toast("Прокси отключён — прямой режим");sync();
+};
+async function netTest(){
+  const out=[],r={};$("ntout").style.display="block";$("ntout").textContent="Проверяю…";
+  const t=async(k,label,fn)=>{const t0=performance.now();try{await fn();r[k]=1;out.push(`✓ ${label} (${Math.round(performance.now()-t0)} мс)`)}catch(e){r[k]=0;out.push(`✗ ${label}: ${(e&&e.message)||e}`)}};
+  const px=(S.proxyUrl||$("gw").value||"").trim();
+  out.push("Среда: "+navigator.userAgent.slice(0,140)+"\nАдрес страницы: "+location.protocol+"//"+(location.host||"(локальный файл)"));
+  if(S.proxyEnabled&&px){
+    await t("gw","Ваш прокси (приоритетный маршрут)",()=>fetchWithTimeout(buildProxyUrl(px,base+"engines.json?iss.meta=off")).then(x=>{if(!x.ok)throw "HTTP "+x.status;return x.json()}).then(j=>{if(!j.engines)throw "нет данных"}));
+    out.push("");
+    if(r.gw)out.push("Вывод: ваш прокси работает. Нажмите ↻ в шапке.");
+    else out.push("Вывод: не удалось получить ответ от вашего прокси. Проверьте адрес, доступность сервера и CORS-заголовки.");
+    $("ntout").textContent=out.join("\n");return;
+  }
+  if(px)await t("gw","Ваш прокси",()=>fetchWithTimeout(buildProxyUrl(px,base+"engines.json?iss.meta=off")).then(x=>{if(!x.ok)throw "HTTP "+x.status;return x.json()}).then(j=>{if(!j.engines)throw "нет данных"}));
+  await t("net","Интернет (wikipedia.org, без CORS)",()=>fetchWithTimeout("https://www.wikipedia.org/",{mode:"no-cors"}));
+  await t("moex","iss.moex.com: соединение HTTPS (без CORS)",()=>fetchWithTimeout(base+"engines.json?iss.meta=off",{mode:"no-cors"}));
+  await t("cors","iss.moex.com: чтение данных (CORS)",()=>fetchWithTimeout(base+"engines.json?iss.meta=off").then(x=>x.json()).then(j=>{if(!j.engines)throw "нет данных"}));
+  await t("jsonp","iss.moex.com: загрузка скриптом (JSONP)",()=>jsonp(base+"engines.json?iss.meta=off"));
+  out.push("");
+  if(r.gw)out.push("Вывод: ваш прокси отвечает — нажмите «Подключить прокси» в «Обзоре» или ↻.");
+  else if(!r.net)out.push("Вывод: нет доступа в интернет из приложения — проверьте разрешения/настройки сборщика APK.");
+  else if(!r.moex&&!r.jsonp)out.push("Вывод: интернет есть, но HTTPS-соединение с iss.moex.com не устанавливается. С 18 ноября 2026 года iss.moex.com использует сертификаты НУЦ Минцифры. Решения: (1) свой прокси, (2) Яндекс.Браузер / Atom или корневой сертификат с https://www.gosuslugi.ru/crt (https://www.moex.com/n106155), (3) ручная вставка JSON.");
+  else if(r.moex&&!r.cors&&!r.jsonp)out.push("Вывод: соединение есть, но чтение данных запрещено (CORS) и скрипты блокируются — нужен прокси.");
+  else if(r.cors||r.jsonp)out.push("Вывод: данные доступны. Нажмите ↻ в шапке.");
+  $("ntout").textContent=out.join("\n");
+}
+$("nt").onclick=netTest;
+// ---------- Визуальный отклик нажатия ----------
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button,a.fbk,summary");if(!b||b.disabled)return;
+  const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,sp=document.createElement("span");sp.className="rip";
+  sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),650);
+  if(navigator.vibrate&&b.tagName==="BUTTON")navigator.vibrate(5)},{passive:true});
+// ---------- Экспорт, события ----------
+function exportPortfolioJson(){
+  return {cap:S.cap,hor:S.hor,risk:S.risk,st:S.st,tax:S.tax,auto:S.auto,ids:S.ids.slice(),w:{...S.w},fav:S.fav.slice(),rat:{...S.rat},kr:$("kr").value,inf:$("inf").value};
+}
+function importPortfolioJson(raw){
+  const j=typeof raw==="string"?JSON.parse(raw):raw;
+  if(!j||typeof j!=="object")throw new Error("Неверный формат JSON");
+  if(typeof j.cap==="number"&&isFinite(j.cap)&&j.cap>=1e4)S.cap=j.cap;
+  if(Number.isInteger(j.hor)&&HOR[j.hor])S.hor=j.hor;
+  if(typeof j.risk==="string"&&RP[j.risk])S.risk=j.risk;
+  if(Number.isInteger(j.st)&&STR[j.st])S.st=j.st;
+  if(j.tax!=null&&TAX[String(j.tax)])S.tax=String(j.tax);
+  if(typeof j.auto==="boolean")S.auto=j.auto;
+  if(Array.isArray(j.ids))S.ids=j.ids.filter(x=>typeof x==="string");
+  if(j.w&&typeof j.w==="object"){const nw={};for(const k of Object.keys(j.w))if(isFinite(+j.w[k]))nw[k]=+j.w[k];S.w=nw}
+  if(Array.isArray(j.fav))S.fav=j.fav.filter(x=>typeof x==="string");
+  if(j.rat&&typeof j.rat==="object"){const nr={};for(const k of Object.keys(j.rat))if(RATES.includes(j.rat[k]))nr[k]=j.rat[k];S.rat=nr}
+  if(j.kr!=null&&isFinite(+j.kr))$("kr").value=String(j.kr);
+  if(j.inf!=null&&isFinite(+j.inf))$("inf").value=String(j.inf);
+  // Настройки прокси из файла игнорируются намеренно (сохраняются текущие).
+  $("cap").value=S.cap;$("auto").checked=S.auto;
+  save();fitView();renderAll();
+  return {bonds:S.ids.length,ratings:Object.keys(S.rat).length};
+}
+window.exportPortfolioJson=exportPortfolioJson;
+window.importPortfolioJson=importPortfolioJson;
+$("jexp").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(exportPortfolioJson(),null,2)],{type:"application/json;charset=utf-8"}));
+  a.download="bond-navigator-backup.json";a.click();
+  toast("Бэкап портфеля сохранён (без адреса прокси)");
+};
+$("jimp").onclick=()=>$("jfile").click();
+$("jfile").onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const res=importPortfolioJson(r.result);toast(`Бэкап загружен: ${res.bonds} бумаг, ${res.ratings} рейтингов`)}catch(err){toast("Ошибка импорта JSON: "+((err&&err.message)||err))}finally{e.target.value=""}};
+  r.readAsText(f,"utf-8");
+};
+$("xl").onclick=()=>{
+  const K=calc(),tx=TAX[S.tax],h=["ISIN","Тикер","Название","Класс","Доля %","Сумма ₽","Лотов","Цена %","YTM %","Купон %","Дюрация, лет","Погашение","Чистый купон/год ₽"];
+  const r=K.L.map(l=>[l.b.ISIN||"",l.b.SECID,l.b.SHORTNAME,l.b.cls,l.w,l.sum.toFixed(2),l.qty,l.b.price??NA,l.b.y??NA,l.b.COUPONPERCENT??"",l.b.dur?.toFixed(2)??"",l.b.MATDATE??"",(l.cg*(1-tx[1])).toFixed(2)]);
+  const t=`<table><tr><td>Капитал</td><td>${S.cap}</td><td>Налог</td><td>${tx[0]}</td><td>Стратегия</td><td>${STR[S.st][0]}</td></tr><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}<tr><td colspan=5>Итого</td><td>${K.spent.toFixed(2)}</td></tr></table>`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff<meta charset=utf-8>"+t],{type:"application/vnd.ms-excel;charset=utf-8"}));a.download="bond-portfolio.xls";a.click();
+};
+$("sh").onclick=()=>{const K=calc(),t=`Портфель БондНавигатор (${RISK.find(r=>r[0]===S.risk)[1]}, ${STR[S.st][0]})\nКапитал ${f0(S.cap)} ₽; YTM ${K.ytm==null?NA:f2(K.ytm)+"%"}; дюрация ${K.dur==null?NA:f2(K.dur)+" г."}\n`+K.L.map(l=>`${l.b.SHORTNAME} — ${f2(l.w/K.tw*100)}%, ${l.qty} шт.`).join("\n");
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Скопировано"));else toast(t)};
+$("rf").onclick=sync;$("pb").onclick=manual;
+$("cap").onchange=e=>{S.cap=Math.max(1e4,+e.target.value||1e4);auto()};
+$("auto").onchange=e=>{S.auto=e.target.checked;auto(true)};
+$("kr").onchange=$("inf").onchange=()=>{fitView();renderAll()};
+$("rs").onclick=()=>{$("kr").value=14;$("inf").value=5.6;renderAll()};
+$("norm").onclick=()=>{normAll();renderAll()};
+$("tob").onclick=()=>{S.flt="port";rBonds();go(4)};
+$("eqw").onclick=()=>{weeklyOpt();renderAll();toast("Недельный поток выровнен")};
+$("eq").onclick=()=>{S.ids.forEach(i=>S.w[i]=Math.round(1000/S.ids.length)/10);renderAll()};
+const mq=matchMedia("(prefers-color-scheme: dark)");
+function theme(d){document.documentElement.dataset.theme=d?"dark":"light";$("th").textContent=d?"☀️":"🌙";if(S.tab===3)drawCurve();if(S.tab===2)rPort()}
+mq.onchange=e=>theme(e.matches);$("th").onclick=()=>theme(document.documentElement.dataset.theme!=="dark");
+theme(mq.matches);
+setInterval(()=>{S.left--;if(S.left<=0){S.left=300;if(S.ch!=="ручная вставка")sync()}else{const d=$("diag").textContent;$("diag").textContent=d.replace(/Обновление через .*$/,`Обновление через ${Math.floor(S.left/60)}:${String(S.left%60).padStart(2,"0")}.`)}},1000);
+restore();go(0);renderAll();sync();
+</script>
+</body>
+</html>
