@@ -249,7 +249,7 @@ const SC="SECID,ISIN,SHORTNAME,SECNAME,MATDATE,COUPONPERCENT,COUPONVALUE,ACCRUED
 const MC="SECID,LAST,WAPRICE,YIELD,DURATION,VALTODAY";
 const bUrl=b=>`${base}engines/stock/markets/bonds/boards/${b}/securities.json?iss.meta=off&securities.columns=${SC}&marketdata.columns=${MC}`;
 let jc=0;
-function fetchWithTimeout(u,o,ms=15000){
+function fetchWithTimeout(u,o,ms=30000){
   const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
   const tid=ctrl?setTimeout(()=>{try{ctrl.abort()}catch(e){}},ms):null;
   const init=ctrl?Object.assign({},o||{},{signal:ctrl.signal}):(o||{});
@@ -259,12 +259,66 @@ function buildProxyUrl(proxyBase,moexUrl){
   const p=(proxyBase||"").trim();
   if(!p)return"";
   if(p.includes("{url}"))return p.replace(/\{url\}/g,encodeURIComponent(moexUrl));
-  if(p.includes("?url=")||/\/proxy\/?$/i.test(p))return p+(p.includes("?")?"":"?url=")+encodeURIComponent(moexUrl);
+  if(p.includes("?url="))return p+encodeURIComponent(moexUrl);
+  if(/\/proxy\?$/i.test(p))return p+"url="+encodeURIComponent(moexUrl);
+  if(/\/proxy\/?$/i.test(p))return p+"?url="+encodeURIComponent(moexUrl);
   return p.replace(/\/?$/,"/")+moexUrl.slice(base.length);
 }
+function buildProxyCandidates(proxyBase,moexUrl){
+  const p=(proxyBase||"").trim();
+  if(!p)return[];
+  const enc=encodeURIComponent(moexUrl),rel=moexUrl.slice(base.length),out=[];
+  const add=u=>{if(u&&!out.includes(u))out.push(u)};
+  add(buildProxyUrl(p,moexUrl));
+  if(!p.includes("{url}")){
+    try{
+      const parsed=new URL(p),orig=parsed.origin,path=parsed.pathname||"/";
+      if(path==="/"||path===""){
+        // Bare origin like http://IP:8787 — try moex_proxy.py style first after primary
+        add(orig+"/proxy?url="+enc);
+        add(orig+"/?url="+enc);
+      }else if(/\/proxy\/?$/i.test(path)){
+        add(orig+"/proxy?url="+enc);
+        add(orig+"/"+rel);
+      }else{
+        add(orig+"/proxy?url="+enc);
+        add(p.replace(/\?$/,"").replace(/\/?$/,"")+"?url="+enc);
+      }
+    }catch(e){}
+  }
+  return out;
+}
+function proxyMixedHint(proxyBase){
+  try{if(location&&location.protocol==="https:"&&/^http:\/\//i.test((proxyBase||"").trim()))return" (возможно, браузер блокирует HTTP-прокси со страницы HTTPS — mixed content)"}catch(e){}
+  return"";
+}
+async function fetchJsonViaProxy(proxyBase,moexUrl,validate,ms=30000){
+  const cands=buildProxyCandidates(proxyBase,moexUrl);
+  if(!cands.length)throw new Error("адрес прокси не задан");
+  const errs=[];
+  for(const cand of cands){
+    try{
+      const r=await fetchWithTimeout(cand,undefined,ms);
+      const txt=await r.text();
+      const snip=txt.replace(/\s+/g," ").trim().slice(0,120);
+      if(!r.ok){errs.push(cand+" → HTTP "+r.status+(snip?": "+snip:""));continue}
+      let j;
+      try{j=JSON.parse(txt)}catch(pe){errs.push(cand+" → HTTP "+r.status+" (не JSON): "+(snip||"пустой ответ"));continue}
+      if(!j||typeof j!=="object"){errs.push(cand+" → неверный JSON-объект");continue}
+      if(validate&&!validate(j)){errs.push(cand+" → нет ожидаемых данных MOEX");continue}
+      return {j,url:cand};
+    }catch(e){
+      const msg=(e&&e.name==="AbortError")?"таймаут "+Math.round(ms/1000)+"с":((e&&e.message)||String(e));
+      errs.push(cand+" → "+msg+proxyMixedHint(proxyBase));
+    }
+  }
+  throw new Error(errs.join(" | "));
+}
 window.buildProxyUrl=buildProxyUrl;
+window.buildProxyCandidates=buildProxyCandidates;
+window.fetchJsonViaProxy=fetchJsonViaProxy;
 const jsonp=u=>new Promise((res,rej)=>{const cb="_j"+(++jc)+"_"+Date.now(),el=document.createElement("script"),clean=()=>{clearTimeout(t);delete window[cb];el.remove()},t=setTimeout(()=>{clean();rej("таймаут")},15000);window[cb]=d=>{clean();res(d)};el.onerror=()=>{clean();rej("скрипт заблокирован")};el.src=u+"&callback="+cb;document.head.appendChild(el)});
-const CH=[["прокси",u=>{const v=(S.proxyUrl||$("gw").value||"").trim();if(!v)throw "не задан";return fetchWithTimeout(buildProxyUrl(v,u)).then(r=>{if(!r.ok)throw "HTTP "+r.status;return r.json()})}],
+const CH=[["прокси",u=>{const v=(S.proxyUrl||$("gw").value||"").trim();if(!v)throw "не задан";return fetchJsonViaProxy(v,u,j=>!!(j&&j.securities),30000).then(x=>x.j)}],
 ["MOEX напрямую",u=>fetchWithTimeout(u).then(r=>r.json())],["MOEX JSONP",jsonp],
 ["allorigins",u=>fetchWithTimeout("https://api.allorigins.win/get?url="+encodeURIComponent(u)).then(r=>r.json()).then(j=>JSON.parse(j.contents))],
 ["codetabs",u=>fetchWithTimeout("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u)).then(r=>r.json())],
@@ -291,10 +345,7 @@ async function sync(){
     const target=bUrl(b);
     if(useProxy){
       try{
-        const r=await fetchWithTimeout(buildProxyUrl(S.proxyUrl,target));
-        if(!r.ok)throw new Error("HTTP "+r.status);
-        const j=await r.json();
-        if(!j||!j.securities)throw new Error("нет данных securities");
+        const {j}=await fetchJsonViaProxy(S.proxyUrl,target,x=>!!(x&&x.securities),30000);
         ch="прокси";scan+=ingest(j,db);
       }catch(e){S.errs.push("прокси ("+b+"): "+(e&&e.message||e))}
     }else{
@@ -542,11 +593,10 @@ async function loadBondization(id){
   const out=$("bzout");if(!out)return;
   out.hidden=false;out.textContent="Загрузка графика выплат и оферт…";
   const u=bondizationUrl(id),pxActive=S.proxyEnabled&&!!(S.proxyUrl||"").trim();
-  const target=pxActive?buildProxyUrl(S.proxyUrl,u):u;
   try{
-    const r=await fetchWithTimeout(target);
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const j=await r.json();
+    let j;
+    if(pxActive){j=(await fetchJsonViaProxy(S.proxyUrl,u,null,30000)).j}
+    else{const r=await fetchWithTimeout(u,undefined,30000);const txt=await r.text();if(!r.ok)throw new Error("HTTP "+r.status+": "+txt.replace(/\s+/g," ").trim().slice(0,120));j=JSON.parse(txt)}
     const today=new Date().toISOString().slice(0,10);
     const coups=rows(j.coupons).filter(c=>(c.coupondate||"")>=today).sort((a,b)=>(a.coupondate||"").localeCompare(b.coupondate||""));
     const offs=rows(j.offers).filter(o=>(o.offerdate||"")>=today).sort((a,b)=>(a.offerdate||"").localeCompare(b.offerdate||""));
@@ -875,13 +925,13 @@ async function netTest(){
   const px=(S.proxyUrl||$("gw").value||"").trim();
   out.push("Среда: "+navigator.userAgent.slice(0,140)+"\nАдрес страницы: "+location.protocol+"//"+(location.host||"(локальный файл)"));
   if(S.proxyEnabled&&px){
-    await t("gw","Ваш прокси (приоритетный маршрут)",()=>fetchWithTimeout(buildProxyUrl(px,base+"engines.json?iss.meta=off")).then(x=>{if(!x.ok)throw "HTTP "+x.status;return x.json()}).then(j=>{if(!j.engines)throw "нет данных"}));
+    await t("gw","Ваш прокси (приоритетный маршрут)",async()=>{const {url}=await fetchJsonViaProxy(px,base+"engines.json?iss.meta=off",j=>!!j.engines,30000);out.push("  URL: "+url)});
     out.push("");
     if(r.gw)out.push("Вывод: ваш прокси работает. Нажмите ↻ в шапке.");
     else out.push("Вывод: не удалось получить ответ от вашего прокси. Проверьте адрес, доступность сервера и CORS-заголовки.");
     $("ntout").textContent=out.join("\n");return;
   }
-  if(px)await t("gw","Ваш прокси",()=>fetchWithTimeout(buildProxyUrl(px,base+"engines.json?iss.meta=off")).then(x=>{if(!x.ok)throw "HTTP "+x.status;return x.json()}).then(j=>{if(!j.engines)throw "нет данных"}));
+  if(px)await t("gw","Ваш прокси",async()=>{const {url}=await fetchJsonViaProxy(px,base+"engines.json?iss.meta=off",j=>!!j.engines,30000);out.push("  URL: "+url)});
   await t("net","Интернет (wikipedia.org, без CORS)",()=>fetchWithTimeout("https://www.wikipedia.org/",{mode:"no-cors"}));
   await t("moex","iss.moex.com: соединение HTTPS (без CORS)",()=>fetchWithTimeout(base+"engines.json?iss.meta=off",{mode:"no-cors"}));
   await t("cors","iss.moex.com: чтение данных (CORS)",()=>fetchWithTimeout(base+"engines.json?iss.meta=off").then(x=>x.json()).then(j=>{if(!j.engines)throw "нет данных"}));
